@@ -1,0 +1,71 @@
+/* ── LAYOUT FIX (Dashboard 2.0) ────────────────────────────────────
+   Tujuan: template mengisi seluruh halaman, satu scrollbar (halaman),
+   tidak ada kartu yang terpotong, tetap enak di 360 / 768 / 1280 / 1920.
+   File ini di-append setelah base/extra/phase3, jadi boleh menimpa.
+   ───────────────────────────────────────────────────────────────── */
+
+/* full-bleed: konten memakai lebar layar, di ultra-wide dibatasi 1600px & di tengah */
+.wrap { max-width: 1600px; width: 100%; }
+
+/* satu scrollbar: tidak ada kotak scroll di dalam halaman */
+.log { max-height: none; overflow: visible; }
+
+/* chart mengikuti lebar kartu (aspect-ratio), bukan tinggi px mati.
+   width:100% wajib — tanpa itu min-height + aspect-ratio membuat lebar ikut membesar. */
+.chart { width: 100%; height: auto; aspect-ratio: 1000 / 268; min-height: 190px; }
+
+/* tabel sesi / heatmap tidak boleh memaksa scroll horizontal di dalam kartu */
+.sess-table { overflow-x: visible; }
+.heat-grid { overflow-x: visible; }
+
+/* grid boleh menyusut: anak grid/flex wajib min-width:0 */
+.grid > section > .card,
+.insight, .hstat, .facts > div, .twin-strip > div { min-width: 0; }
+.card { min-width: 0; }
+
+/* teks panjang dipotong rapi, bukan melebar keluar kartu */
+.card-head h2, .eyebrow, .greet, .hero-sub, .note { overflow-wrap: anywhere; }
+
+/* ── 360 px: satu kolom, nav bawah, kontrol ditumpuk ─────────────── */
+@media (max-width: 760px) {
+  /* 5 tab, bukan 4 — kalau tidak, tab kelima turun ke baris baru dan nav jadi dobel tinggi */
+  .tabbar { grid-template-columns: repeat(5, 1fr); }
+}
+@media (max-width: 520px) {
+  .top { flex-wrap: wrap; align-items: flex-start; row-gap: 10px; }
+  .top-actions { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .eyebrow { width: 100%; }
+  .deck-buttons { grid-template-columns: 1fr; }
+  .btn-start, .btn-stop { min-height: 74px; }
+  .presets { grid-template-columns: 1fr; }
+  .hero-meta, .twin-strip, .streak-grid, .heat-stats { grid-template-columns: 1fr 1fr; }
+  .insight-grid, .health-grid { grid-template-columns: 1fr 1fr; }
+  .facts, .facts.wide { grid-template-columns: 1fr 1fr; }
+  .slab-word { font-size: clamp(2rem, 11vw, 2.6rem); }
+  /* tabel sesi jadi kartu bertumpuk, tanpa min-width 520px */
+  .sess-row { min-width: 0; grid-template-columns: 16px 1fr auto; row-gap: 3px; }
+  .sess-row.head { display: none; }
+  .sess-row > span:nth-child(5),
+  .sess-row > span:nth-child(6) { grid-column: 2 / 4; }
+  /* heatmap: bungkus ke baris, bukan scroll samping */
+  .heat-grid { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(9px, 1fr)); grid-template-rows: none; }
+  .pal-scrim { padding: 6vh 10px 10px; }
+}
+
+/* ── 768 px: dua kolom ──────────────────────────────────────────── */
+@media (min-width: 521px) and (max-width: 1080px) {
+  .gauge, .brief, .device, .count, .est, .replay-card, .sched-card, .streak-card, .log-card { grid-column: span 6; }
+  .hero, .deck, .twin-card, .sess-card, .heat-card, .chart-card, .insights { grid-column: span 12; }
+}
+
+/* ── 1280 px: bento 3–4 kolom ──────────────────────────────────── */
+@media (min-width: 1081px) {
+  .grid { gap: 18px; }
+}
+
+/* ── 1920 px: jangan melar berlebihan ──────────────────────────── */
+@media (min-width: 1600px) {
+  .wrap { padding-left: calc(var(--rail) + 44px); padding-right: 48px; }
+  .grid { gap: 20px; }
+  .gauge-svg { max-width: 210px; }
+}

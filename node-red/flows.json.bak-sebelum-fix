@@ -1,0 +1,416 @@
+[
+  {
+    "id": "tab1",
+    "type": "tab",
+    "label": "Smart Shoe Dryer",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "uibase",
+    "type": "ui_base",
+    "z": "tab1",
+    "name": "Dashboard settings",
+    "theme": {
+      "name": "light",
+      "theme": "light",
+      "customTheme": ""
+    },
+    "siteName": "Node-RED",
+    "siteAvatar": "",
+    "siteFavicon": "",
+    "lightTheme": true,
+    "darkTheme": false,
+    "themeName": "Default Theme",
+    "tabName": ""
+  },
+  {
+    "id": "tabcfg",
+    "type": "ui_tab",
+    "z": "tab1",
+    "name": "Smart Shoe Dryer",
+    "icon": "dashboard",
+    "order": 1
+  },
+  {
+    "id": "grp_status",
+    "type": "ui_group",
+    "z": "tab1",
+    "name": "Status",
+    "tab": "tabcfg",
+    "order": 1,
+    "disp": true,
+    "width": 6,
+    "collapse": false
+  },
+  {
+    "id": "grp_sensors",
+    "type": "ui_group",
+    "z": "tab1",
+    "name": "Sensor",
+    "tab": "tabcfg",
+    "order": 2,
+    "disp": true,
+    "width": 6,
+    "collapse": false
+  },
+  {
+    "id": "grp_control",
+    "type": "ui_group",
+    "z": "tab1",
+    "name": "Kontrol",
+    "tab": "tabcfg",
+    "order": 3,
+    "disp": true,
+    "width": 6,
+    "collapse": false
+  },
+  {
+    "id": "broker",
+    "type": "mqtt-broker",
+    "z": "tab1",
+    "name": "Mosquitto",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "",
+    "usetls": false,
+    "compatmode": false,
+    "keepalive": "60",
+    "cleansession": true,
+    "autoConnect": true
+  },
+  {
+    "id": "mi_telem",
+    "type": "mqtt in",
+    "z": "tab1",
+    "name": "telemetry",
+    "topic": "shoedryer/esp32-01/telemetry",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker",
+    "x": 100,
+    "y": 100,
+    "wires": [
+      [
+        "fn_split"
+      ]
+    ]
+  },
+  {
+    "id": "mi_state",
+    "type": "mqtt in",
+    "z": "tab1",
+    "name": "state",
+    "topic": "shoedryer/esp32-01/state",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "broker",
+    "x": 100,
+    "y": 400,
+    "wires": [
+      [
+        "fn_state"
+      ]
+    ]
+  },
+  {
+    "id": "fn_t",
+    "type": "function",
+    "z": "tab1",
+    "name": "suhu",
+    "func": "const p = msg.payload || {};\nconst t = (p.t === undefined || p.t === null || isNaN(p.t)) ? 0 : p.t;\nmsg.payload = Number(t);\nreturn msg;",
+    "libs": [],
+    "outputs": 1,
+    "noerr": false,
+    "initialize": "",
+    "finalize": "",
+    "x": 340,
+    "y": 160,
+    "wires": [
+      [
+        "ui_gauge_t"
+      ]
+    ]
+  },
+  {
+    "id": "fn_h",
+    "type": "function",
+    "z": "tab1",
+    "name": "kelembapan",
+    "func": "const p = msg.payload || {};\nconst h = (p.h === undefined || p.h === null || isNaN(p.h)) ? 0 : p.h;\nmsg.payload = Number(h);\nreturn msg;",
+    "libs": [],
+    "outputs": 1,
+    "noerr": false,
+    "initialize": "",
+    "finalize": "",
+    "x": 340,
+    "y": 220,
+    "wires": [
+      [
+        "ui_gauge_h"
+      ]
+    ]
+  },
+  {
+    "id": "fn_fan",
+    "type": "function",
+    "z": "tab1",
+    "name": "kipas",
+    "func": "const p = msg.payload || {};\nmsg.payload = p.fan ? 'Kipas: NYALA' : 'Kipas: MATI';\nreturn msg;",
+    "libs": [],
+    "outputs": 1,
+    "noerr": false,
+    "initialize": "",
+    "finalize": "",
+    "x": 340,
+    "y": 280,
+    "wires": [
+      [
+        "ui_text_fan"
+      ]
+    ]
+  },
+  {
+    "id": "fn_remain",
+    "type": "function",
+    "z": "tab1",
+    "name": "sisa waktu",
+    "func": "const p = msg.payload || {};\nif (p.state !== 'RUNNING') { msg.payload = '-'; return msg; }\nconst s = Number(p.remain_s) || 0;\nconst m = Math.floor(s / 60);\nconst sec = String(s % 60).padStart(2, '0');\nmsg.payload = `Sisa ${m}:${sec}`;\nreturn msg;",
+    "libs": [],
+    "outputs": 1,
+    "noerr": false,
+    "initialize": "",
+    "finalize": "",
+    "x": 340,
+    "y": 100,
+    "wires": [
+      [
+        "ui_text_remain"
+      ]
+    ]
+  },
+  {
+    "id": "fn_split",
+    "type": "function",
+    "z": "tab1",
+    "name": "split",
+    "func": "node.send([{payload: msg.payload}]);\nnode.send([{payload: msg.payload}]);\nnode.send([{payload: msg.payload}]);\nnode.send([{payload: msg.payload}]);\nreturn null;",
+    "libs": [],
+    "outputs": 1,
+    "noerr": false,
+    "initialize": "",
+    "finalize": "",
+    "x": 340,
+    "y": 60,
+    "wires": [
+      [
+        "fn_t",
+        "fn_h",
+        "fn_fan",
+        "fn_remain"
+      ]
+    ]
+  },
+  {
+    "id": "ui_text_remain",
+    "type": "ui_text",
+    "z": "tab1",
+    "name": "Sisa waktu",
+    "group": "grp_status",
+    "order": 1,
+    "width": 0,
+    "height": 1,
+    "label": "Sisa",
+    "format": "{{msg.payload}}",
+    "x": 600,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "ui_gauge_t",
+    "type": "ui_gauge",
+    "z": "tab1",
+    "name": "Suhu",
+    "group": "grp_sensors",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "label": "°C",
+    "min": 0,
+    "max": 60,
+    "gtype": "gauge",
+    "unit": "°C",
+    "col0": "#00ff00",
+    "col1": "#ffcc00",
+    "col2": "#ff0000",
+    "format": "msg.payload",
+    "x": 600,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "ui_gauge_h",
+    "type": "ui_gauge",
+    "z": "tab1",
+    "name": "Kelembapan",
+    "group": "grp_sensors",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "label": "%RH",
+    "min": 0,
+    "max": 100,
+    "gtype": "gauge",
+    "unit": "%RH",
+    "col0": "#00ff00",
+    "col1": "#ffcc00",
+    "col2": "#ff0000",
+    "format": "msg.payload",
+    "x": 600,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "ui_text_fan",
+    "type": "ui_text",
+    "z": "tab1",
+    "name": "Kipas",
+    "group": "grp_status",
+    "order": 2,
+    "width": 3,
+    "height": 1,
+    "label": "Kipas",
+    "format": "{{msg.payload}}",
+    "x": 600,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "fn_state",
+    "type": "function",
+    "z": "tab1",
+    "name": "state text",
+    "func": "const p = msg.payload || {};\nconst reasons = { timer: 'Selesai (timer habis)',\n  dry: 'Sepatu kering',\n  over_temp: 'BAHAYA: terlalu panas',\n  sensor_fail: 'Sensor gagal',\n  manual: 'Dihentikan manual',\n  boot: 'Boot', ack: 'Di-ack', '-': '-' };\nmsg.payload = `${p.state || '?'} — ${reasons[p.reason] || p.reason || '-'}`;\nreturn msg;",
+    "libs": [],
+    "outputs": 1,
+    "noerr": false,
+    "initialize": "",
+    "finalize": "",
+    "x": 340,
+    "y": 400,
+    "wires": [
+      [
+        "ui_text_state"
+      ]
+    ]
+  },
+  {
+    "id": "ui_text_state",
+    "type": "ui_text",
+    "z": "tab1",
+    "name": "State",
+    "group": "grp_status",
+    "order": 3,
+    "width": 0,
+    "height": 1,
+    "label": "State",
+    "format": "{{msg.payload}}",
+    "x": 600,
+    "y": 400,
+    "wires": []
+  },
+  {
+    "id": "btn_start",
+    "type": "ui_button",
+    "z": "tab1",
+    "name": "START",
+    "group": "grp_control",
+    "order": 1,
+    "width": 3,
+    "height": 1,
+    "label": "Mulai",
+    "color": "btn-success",
+    "icon": "play",
+    "payload": "START",
+    "payloadType": "str",
+    "topic": "shoedryer/esp32-01/cmd",
+    "x": 600,
+    "y": 480,
+    "wires": [
+      [
+        "mo_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "btn_stop",
+    "type": "ui_button",
+    "z": "tab1",
+    "name": "STOP",
+    "group": "grp_control",
+    "order": 2,
+    "width": 3,
+    "height": 1,
+    "label": "Stop",
+    "color": "btn-danger",
+    "icon": "stop",
+    "payload": "STOP",
+    "payloadType": "str",
+    "topic": "shoedryer/esp32-01/cmd",
+    "x": 600,
+    "y": 540,
+    "wires": [
+      [
+        "mo_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "dd_dur",
+    "type": "ui_dropdown",
+    "z": "tab1",
+    "name": "Durasi",
+    "group": "grp_control",
+    "order": 3,
+    "width": 0,
+    "height": 1,
+    "label": "Durasi",
+    "options": [
+      [
+        "DUR:60",
+        60
+      ],
+      [
+        "DUR:90",
+        90
+      ],
+      [
+        "DUR:120",
+        120
+      ]
+    ],
+    "payload": "",
+    "topic": "shoedryer/esp32-01/cmd",
+    "passthru": false,
+    "x": 600,
+    "y": 600,
+    "wires": [
+      [
+        "mo_cmd"
+      ]
+    ]
+  },
+  {
+    "id": "mo_cmd",
+    "type": "mqtt out",
+    "z": "tab1",
+    "name": "cmd",
+    "topic": "",
+    "qos": "0",
+    "retain": "",
+    "broker": "broker",
+    "x": 840,
+    "y": 520,
+    "wires": []
+  }
+]

@@ -1,0 +1,224 @@
+<template>
+<div class="sd" :data-theme="theme" :class="[stateClass, {'no-motion': reduceMotion, 'is-sheet': settingsOpen}]" :style="accentStyle" @keydown.esc="settingsOpen = false">
+
+  <!-- ── state-reactive aurora ─────────────────────────────────────── -->
+  <div class="aura" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ── left rail (desktop) ───────────────────────────────────────── -->
+  <nav class="rail" aria-label="Sections">
+    <span class="brand" @click="view='hero'" aria-label="Chamber">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15.5h13.2c1.2 0 2-.8 2-2V11a2 2 0 0 0-2-2H8.4L5 6.6A2 2 0 0 0 3.8 6H3v9.5Z"/><path d="M3 18.5h18"/></svg>
+    </span>
+    <button class="rail-btn" :class="{ 'is-on': view==='hero' }" @click="view='hero'" aria-label="Chamber">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11 12 4l8 7v9H4v-9Z"/><path d="M9 20v-6h6v6"/></svg><span>Chamber</span>
+    </button>
+    <button class="rail-btn" :class="{ 'is-on': view==='twin' }" @click="view='twin'" aria-label="Digital twin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg><span>Twin</span>
+    </button>
+    <button class="rail-btn" :class="{ 'is-on': view==='history' }" @click="view='history'" aria-label="Session history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v14H4z"/><path d="M4 10h16M9 5v14"/></svg><span>History</span>
+    </button>
+    <button class="rail-btn" :class="{ 'is-on': view==='health' }" @click="view='health'" aria-label="Device health">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 21V19a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v2M16 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/><path d="M15 15h.01M12 15h.01M9 15h.01"/></svg><span>Health</span>
+    </button>
+    <button class="rail-btn" :class="{ 'is-on': view==='settings' }" @click="openSettings" aria-label="Appearance">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg><span>Theme</span>
+    </button>
+    <div class="rail-foot mono">{{ onlineShort }}</div>
+  </nav>
+
+  <main class="wrap">
+    <div class="top">
+      <p class="eyebrow"><span class="tickmark"></span> Smart Shoe Dryer</p>
+      <div class="top-actions">
+        <span v-if="guest" class="chip guest mono">guest · read-only</span>
+        <span class="chip ghost mono">{{ clock }}</span>
+        <button class="icon-btn" @click="openPalette" aria-label="Command palette" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m7 8 4-4 4 4M7 16l4 4 4-4M4 12h16"/></svg>
+        </button>
+        <button class="icon-btn" @click="snapshot" aria-label="Save report PNG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+        </button>
+        <button class="icon-btn" @click="shortcutsOpen = true" aria-label="Keyboard shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
+        </button>
+        <button class="icon-btn" @click="openSettings" aria-label="Appearance and accent" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <!-- ── HERO / CHAMBER (phase 1 core) ─────────────────────────── -->
+      <section v-if="view==='hero'" id="hero">
+
+        <article class="card hero">
+          <div class="hero-head">
+            <div>
+              <p class="greet">{{ greeting }}</p>
+              <p class="hero-sub">{{ heroSub }}</p>
+            </div>
+            <span class="badge" :class="conn" role="status" aria-live="polite">
+              <i class="dot" aria-hidden="true"></i>{{ connLabel }}
+            </span>
+          </div>
+          <div class="slab" :class="stateClass" aria-live="polite">
+            <span class="slab-hatch" aria-hidden="true"></span>
+            <p class="slab-word">{{ stateWord }}</p>
+            <p class="slab-reason">{{ reasonText }}</p>
+            <div class="slab-foot mono">{{ slabFoot }}</div>
+            <div class="slab-rail mono" aria-hidden="true">
+              <span v-for="n in 22" :key="n" :class="{ lit: n / 22 <= elapsedPct }"></span>
+            </div>
+          </div>
+          <div class="hero-meta">
+            <div><span class="k">Last seen</span><b class="mono">{{ lastSeenLabel }}</b></div>
+            <div><span class="k">Chamber</span><b class="mono">{{ tempLabel }}°C · {{ rhLabel }}%RH</b></div>
+            <div><span class="k">Fan</span><b class="mono">{{ fanLabel }}</b></div>
+          </div>
+        </article>
+
+        <article class="card device">
+          <header class="card-head"><h2>Device</h2><span class="pill mono">esp32-01</span></header>
+          <div class="rssi-row">
+            <div class="bars" :class="'q' + rssiBars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div><b class="mono">{{ rssiLabel }}</b><span class="k">link quality</span></div>
+          </div>
+          <dl class="facts">
+            <div><dt>Uptime</dt><dd class="mono">{{ uptimeLabel }}</dd></div>
+            <div><dt>Telemetry</dt><dd class="mono">{{ rateLabel }}</dd></div>
+            <div><dt>Broker</dt><dd class="mono">mosquitto · 1883</dd></div>
+            <div><dt>Firmware</dt><dd class="mono">sd-1.4 · DHT22</dd></div>
+            <div><dt>Today · runs</dt><dd class="mono">{{ todaySessions }}</dd></div>
+            <div><dt>Today · fan</dt><dd class="mono">{{ todayFanMin }} min</dd></div>
+          </dl>
+          <div class="dev-trend">
+            <div class="spark-head"><span class="k">RSSI · last {{ rssiHist.length }} packets</span><span class="mono">{{ rssiAvgLabel }}</span></div>
+            <svg class="spark rssi-spark" viewBox="0 0 160 34" preserveAspectRatio="none" aria-hidden="true"><polyline :points="rssiSpark"/></svg>
+          </div>
+          <p class="note">{{ deviceNote }}</p>
+        </article>
+
+        <article class="card deck">
+          <header class="card-head"><h2>Control deck</h2><span class="pill" :class="{'pill-warn': !canCommand}">{{ guest ? 'guest' : canStart ? 'ready' : 'locked' }}</span></header>
+          <div class="deck-buttons">
+            <button class="btn-start" :disabled="!canCommand" @click="start(selectedMin)" :aria-describedby="canCommand ? null : 'why-locked'">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+              <span>Start drying</span><em class="mono">{{ selectedMin }} min</em>
+            </button>
+            <button class="btn-stop" :class="{ holding: holding, armed: canStop }" :disabled="!canStop || guest"
+              @pointerdown.prevent="beginHold" @pointerup="endHold" @pointerleave="endHold" @pointercancel="endHold"
+              @keydown.space.prevent="beginHold" @keyup.space="endHold" @keydown.enter.prevent="beginHold" @keyup.enter="endHold">
+              <span class="hold-fill" :style="{ width: holdPct + '%' }" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.6"/></svg>
+              <span>{{ holding ? 'Release to stop' : 'Stop' }}</span><em>hold</em>
+            </button>
+          </div>
+          <p v-if="!canStart" class="why" id="why-locked">{{ lockReason }}</p>
+          <p v-if="guest" class="why">Guest view — device commands and schedule edits are disabled. Remove <span class="mono">?guest=1</span> from the URL for owner access.</p>
+          <div class="chips" role="group" aria-label="Cycle length">
+            <button v-for="m in [60, 90, 120]" :key="m" class="chip" :class="{ on: selectedMin === m }" :aria-pressed="selectedMin === m" @click="selectedMin = m">{{ m }} min</button>
+            <label class="chip custom"><span class="sr">Custom minutes</span><input type="number" min="5" max="180" inputmode="numeric" v-model.number="customMin" @change="applyCustom" placeholder="—"><span>custom</span></label>
+          </div>
+          <div class="presets" role="group" aria-label="Shoe presets">
+            <button v-for="p in presets" :key="p.id" class="preset" :class="{ on: preset === p.id }" :aria-pressed="preset === p.id" @click="pickPreset(p)">
+              <svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path :d="p.d"/></svg><b>{{ p.name }}</b><span class="mono">{{ p.min }} min</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="card count">
+          <header class="card-head"><h2>Cycle</h2><span class="pill mono">{{ state }}</span></header>
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 220 220" role="img" :aria-label="'Cycle progress ' + Math.round(elapsedPct * 100) + ' percent'">
+              <defs><linearGradient id="countGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" :stop-color="stateColor1"/><stop offset="100%" :stop-color="stateColor2"/></linearGradient></defs>
+              <circle class="ring-track" cx="110" cy="110" r="88"/>
+              <circle class="ring-fill" cx="110" cy="110" r="88" stroke="url(#countGrad)" :stroke-dasharray="552" :stroke-dashoffset="552 - 552 * elapsedPct"/>
+              <g class="ring-ticks" aria-hidden="true">
+                <line v-for="n in 60" :key="n" :transform="'rotate(' + (n * 6) + ' 110 110)'" x1="110" y1="14" :x2="n % 5 === 0 ? 20 : 18" y2="20"/>
+              </g>
+            </svg>
+            <div class="ring-mid"><b class="mono">{{ remainLabel }}</b><span class="mono">of {{ (duration || selectedMin) }}:00</span><em class="mono">{{ Math.round(elapsedPct * 100) }}% elapsed</em></div>
+          </div>
+          <div class="count-foot"><div><span class="k">Started</span><b class="mono">{{ startedLabel }}</b></div><div><span class="k">Planned</span><b class="mono">{{ duration || selectedMin }} min</b></div></div>
+          <div class="count-stats">
+            <div><span class="k">RH min</span><b class="mono">{{ cycleStats ? cycleStats.minRh.toFixed(0) + ' %' : '—' }}</b></div>
+            <div><span class="k">RH max</span><b class="mono">{{ cycleStats ? cycleStats.maxRh.toFixed(0) + ' %' : '—' }}</b></div>
+            <div><span class="k">Peak temp</span><b class="mono">{{ cycleStats ? cycleStats.maxT.toFixed(1) + ' °C' : '—' }}</b></div>
+          </div>
+        </article>
+
+        <article class="card gauge gtemp">
+          <header class="card-head"><h2>Air temperature</h2><span class="zone">cutoff 45 °C</span></header>
+          <div class="gwrap"><svg viewBox="0 0 200 200" class="gauge-svg" role="img" :aria-label="'Temperature ' + tempLabel + ' degrees celsius'"><defs><linearGradient id="tempGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#3AC8FF"/><stop offset="55%" stop-color="#9BE8FF"/><stop offset="100%" stop-color="#FFD166"/></linearGradient></defs><circle class="gt" cx="100" cy="100" r="76"/><path class="gzone" d="M 100 24 A 76 76 0 0 1 158.5 151.6"/><circle class="gf" cx="100" cy="100" r="76" stroke="url(#tempGrad)" :stroke-dasharray="358" :stroke-dashoffset="358 - 358 * tempFrac"/><line class="gmark" x1="100" y1="10" x2="100" y2="20" transform="rotate(144 100 100)"/></svg><div class="gmid"><b class="mono">{{ tempLabel }}</b><span class="unit">°C</span></div></div><svg class="spark" viewBox="0 0 160 34" preserveAspectRatio="none" aria-hidden="true"><polyline :points="sparkTemp"/></svg><p class="gauge-note">{{ tempNote }}</p>
+        </article>
+
+        <article class="card gauge grh">
+          <header class="card-head"><h2>Chamber humidity</h2><span class="zone">target 45 %</span></header>
+          <div class="gwrap"><svg viewBox="0 0 200 200" class="gauge-svg" role="img" :aria-label="'Relative humidity ' + rhLabel + ' percent'"><defs><linearGradient id="rhGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#7A5CFF"/><stop offset="60%" stop-color="#3AC8FF"/><stop offset="100%" stop-color="#43E0A7"/></linearGradient></defs><circle class="gt" cx="100" cy="100" r="76"/><circle class="gf" cx="100" cy="100" r="76" stroke="url(#rhGrad)" :stroke-dasharray="358" :stroke-dashoffset="358 - 358 * rhFrac"/><line class="gmark target" x1="100" y1="10" x2="100" y2="22" transform="rotate(264 100 100)"/></svg><div class="gmid"><b class="mono">{{ rhLabel }}</b><span class="unit">%</span></div></div><svg class="spark" viewBox="0 0 160 34" preserveAspectRatio="none" aria-hidden="true"><polyline :points="sparkRh"/></svg><p class="gauge-note">{{ rhNote }}</p>
+        </article>
+
+        <article class="card brief">
+          <header class="card-head"><h2>Last cycle</h2><span class="pill mono">log</span></header>
+          <div class="brief-row"><b class="mono">{{ lastCycleMin }} min</b><span class="reason-chip" :class="lastReasonKind">{{ lastReasonText }}</span></div>
+          <dl class="facts">
+            <div><dt>Ended</dt><dd class="mono">{{ lastEndedLabel }}</dd></div>
+            <div><dt>RH at end</dt><dd class="mono">{{ lastEndRh === null ? '—' : lastEndRh.toFixed(0) + ' %' }}</dd></div>
+            <div><dt>Peak temp</dt><dd class="mono">{{ lastPeakTemp === null ? '—' : lastPeakTemp.toFixed(1) + ' °C' }}</dd></div>
+            <div><dt>Fan</dt><dd class="mono">{{ lastFan }}</dd></div>
+          </dl>
+          <p class="note">Full history + replay arrives on the History tab.</p>
+        </article>
+
+        <article class="card chart-card">
+          <header class="card-head chart-head"><div><h2>Chamber climate</h2><p class="note inline">Live sensor trace · updates every 5 s</p></div><div class="seg" role="group" aria-label="Chart window"><button v-for="r in ranges" :key="r.id" class="seg-btn" :class="{ on: range === r.id }" :aria-pressed="range === r.id" @click="range = r.id">{{ r.label }}</button></div></header>
+          <div class="legend"><span class="lg"><i class="sw t"></i>Temperature °C</span><span class="lg"><i class="sw h"></i>Humidity %RH</span><span class="lg dim"><i class="sw ref"></i>RH target 45 %</span><span class="lg dim"><i class="sw cut"></i>cutoff 45 °C</span></div>
+          <div class="chart" ref="chart" @pointermove="onHover" @pointerleave="hover = null">
+            <div v-if="chartEmpty" class="chart-empty"><div v-if="loading" class="sk sk-chart"></div><p v-else>No telemetry in this window.<br><span>Runs and idle periods draw here as data arrives.</span></p></div>
+            <svg v-else :viewBox="'0 0 ' + chartW + ' 280'" preserveAspectRatio="none" class="chart-svg" role="img" :aria-label="chartSummary">
+              <defs><linearGradient id="areaT" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFD166" stop-opacity=".34"/><stop offset="100%" stop-color="#FFD166" stop-opacity="0"/></linearGradient><linearGradient id="areaH" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".42"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+              <g class="gridlines"><line v-for="n in 5" :key="'g'+n" x1="0" :y1="n*56" :x2="chartW" :y2="n*56"/></g>
+              <line class="refline" x1="0" :y1="yFor(45,'h')" :x2="chartW" :y2="yFor(45,'h')"/><line class="cutline" x1="0" :y1="yFor(45,'t')" :x2="chartW" :y2="yFor(45,'t')"/>
+              <path :d="areaH" fill="url(#areaH)"/><path :d="areaT" fill="url(#areaT)"/>
+              <path class="line h" :d="pathH" filter="url(#glow)"/><path class="line t" :d="pathT"/>
+              <g v-if="hover"><line class="cross" :x1="hover.x" y1="0" :x2="hover.x" y2="280"/><circle class="hf" :cx="hover.x" :cy="hover.yH" r="4"/><circle class="hf t" :cx="hover.x" :cy="hover.yT" r="4"/></g>
+            </svg>
+            <div v-if="hover" class="tip" :style="{ left: Math.min(hover.x, chartW - 130) + 'px' }"><b class="mono">{{ hover.time }}</b><span class="mono">{{ hover.t.toFixed(1) }} °C</span><span class="mono">{{ hover.h.toFixed(1) }} %RH</span></div>
+          </div>
+        </article>
+
+        <article class="card insights">
+          <header class="card-head">
+            <div><h2>At a glance</h2><p class="note inline">Streaks, energy and the next scheduled run</p></div>
+            <button class="chip ghost" @click="view='history'">History →</button>
+          </header>
+          <div class="insight-grid">
+            <div class="insight">
+              <span class="k">Dry streak</span>
+              <b class="mono">{{ streakCurrent }}<em> d</em></b>
+              <span class="insight-sub">{{ streakCurrent ? 'best ' + streakBest + ' d' : 'start a cycle' }}</span>
+            </div>
+            <div class="insight">
+              <span class="k">Badges</span>
+              <b class="mono">{{ earnedCount }}<em>/{{ badges.length }}</em></b>
+              <span class="insight-sub">{{ badges.length - earnedCount }} to unlock</span>
+            </div>
+            <div class="insight">
+              <span class="k">Energy · estimate</span>
+              <b class="mono">{{ energyLabel }}</b>
+              <span class="insight-sub">≈{{ costLabel }} at {{ watts }} W</span>
+            </div>
+            <div class="insight">
+              <span class="k">Next run</span>
+              <b class="insight-date">{{ nextRun }}</b>
+              <span class="insight-sub">{{ queued ? 'offline — will warn' : schedule.length ? 'schedule armed' : 'no slots yet' }}</span>
+            </div>
+          </div>
+        </article>
+
+      </section>

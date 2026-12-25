@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="820" viewBox="0 0 1300 820"><rect width="1300" height="820" fill="#ffffff"/>
+<text x="650" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1f2933" text-anchor="middle">SMART SHOE DRYER — SCHEMATIC DIAGRAM</text>
+<text x="650" y="56" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">ESP32 DevKit V1 · DHT22 · logic-level N-MOSFET · 2x DC fan 12V</text>
+<polyline points="200,90 320,90" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<rect x="320" y="80" width="60" height="20" rx="4" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<text x="350" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="middle">F1  2A</text>
+<polyline points="380,90 430,90" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="430,90 492,68" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="430" cy="90" r="3.6" fill="#1f2933"/>
+<circle cx="500" cy="90" r="3.6" fill="#1f2933"/>
+<polyline points="500,90 1210,90" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<text x="470" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#1f2933" text-anchor="middle">SW1</text>
+<text x="255" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0b5cad" text-anchor="middle">+12V</text>
+<text x="1105" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">2x 12V DC fan (parallel, 1 channel)</text>
+<rect x="120" y="140" width="170" height="92" rx="8" fill="#eef3f8" stroke="#1f2933" stroke-width="1.6"/>
+<text x="205.0" y="174.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2933" text-anchor="middle">POWER</text>
+<text x="205.0" y="190.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle">ADAPTER</text>
+<text x="205.0" y="206.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle">12V / 2A</text>
+<polyline points="205,140 205,90" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="205" cy="90" r="3.6" fill="#1f2933"/>
+<polyline points="205,232 205,240" fill="none" stroke="#1f2933" stroke-width="1.8"/><line x1="192" y1="240" x2="218" y2="240" stroke="#1f2933" stroke-width="2"/><line x1="197" y1="246" x2="213" y2="246" stroke="#1f2933" stroke-width="2"/><line x1="202" y1="252" x2="208" y2="252" stroke="#1f2933" stroke-width="2"/><text x="205" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">GND</text>
+<rect x="545" y="170" width="110" height="122" rx="8" fill="#eef3f8" stroke="#1f2933" stroke-width="1.6"/>
+<text x="600.0" y="227.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2933" text-anchor="middle">LM2596</text>
+<text x="600.0" y="243.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2933" text-anchor="middle">buck</text>
+<text x="600" y="190" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">IN+</text>
+<text x="600" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">OUT-</text>
+<text x="648" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="end">OUT+</text>
+<text x="548" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">IN-</text>
+<polyline points="600,170 600,90" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="600" cy="90" r="3.6" fill="#1f2933"/>
+<polyline points="600,292 600,306" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="600,306 600,314" fill="none" stroke="#1f2933" stroke-width="1.8"/><line x1="587" y1="314" x2="613" y2="314" stroke="#1f2933" stroke-width="2"/><line x1="592" y1="320" x2="608" y2="320" stroke="#1f2933" stroke-width="2"/><line x1="597" y1="326" x2="603" y2="326" stroke="#1f2933" stroke-width="2"/><text x="600" y="340" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">GND</text>
+<polyline points="545,250 525,250 525,300 600,300" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="600" cy="300" r="3.6" fill="#1f2933"/>
+<polyline points="655,225 700,225 700,340" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<text x="712" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#0b5cad" text-anchor="start">5V</text>
+<rect x="560" y="340" width="290" height="320" rx="10" fill="#eef3f8" stroke="#1f2933" stroke-width="1.8"/>
+<text x="705" y="372" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="middle">ESP32 DevKit V1</text>
+<text x="712" y="336" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">VIN (5V)</text>
+<text x="572" y="414" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">3V3</text>
+<text x="572" y="464" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">GPIO4</text>
+<text x="572" y="514" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">GND</text>
+<text x="838" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="end">GPIO26</text>
+<text x="838" y="594" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="end">GPIO2</text>
+<text x="790" y="652" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="end">GPIO27</text>
+<text x="705" y="620" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#9aa5b1" text-anchor="middle">(GPIO2 = on-board LED)</text>
+<rect x="300" y="390" width="120" height="170" rx="8" fill="#eef3f8" stroke="#1f2933" stroke-width="1.6"/>
+<text x="360" y="415" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2933" text-anchor="middle">DHT22</text>
+<text x="360" y="445" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">sensor</text>
+<text x="414" y="414" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="end">VCC</text>
+<text x="414" y="464" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="end">DATA</text>
+<text x="414" y="514" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="end">GND</text>
+<polyline points="420,420 560,420" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="420,470 560,470" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="420,520 560,520" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="500,420 500,470" fill="none" stroke="#1f2933" stroke-width="1.8"/><rect x="494.0" y="424" width="12" height="42" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<circle cx="500" cy="420" r="3.6" fill="#1f2933"/>
+<circle cx="500" cy="470" r="3.6" fill="#1f2933"/>
+<text x="508" y="448" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="end">R1 10k</text>
+<circle cx="540" cy="520" r="3.6" fill="#1f2933"/>
+<polyline points="540,520 540,540" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="540,540 540,548" fill="none" stroke="#1f2933" stroke-width="1.8"/><line x1="527" y1="548" x2="553" y2="548" stroke="#1f2933" stroke-width="2"/><line x1="532" y1="554" x2="548" y2="554" stroke="#1f2933" stroke-width="2"/><line x1="537" y1="560" x2="543" y2="560" stroke="#1f2933" stroke-width="2"/><text x="540" y="574" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">GND</text>
+<text x="1000" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1f2933" text-anchor="middle">Q1  IRLZ44N</text>
+<polyline points="940,455 940,545" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="952,455 952,478" fill="none" stroke="#1f2933" stroke-width="2.6"/>
+<polyline points="952,486 952,514" fill="none" stroke="#1f2933" stroke-width="2.6"/>
+<polyline points="952,522 952,545" fill="none" stroke="#1f2933" stroke-width="2.6"/>
+<polyline points="930,500 940,500" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="952,465 985,465 985,380" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="952,535 965,535 965,555" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="965,555 965,563" fill="none" stroke="#1f2933" stroke-width="1.8"/><line x1="952" y1="563" x2="978" y2="563" stroke="#1f2933" stroke-width="2"/><line x1="957" y1="569" x2="973" y2="569" stroke="#1f2933" stroke-width="2"/><line x1="962" y1="575" x2="968" y2="575" stroke="#1f2933" stroke-width="2"/><text x="965" y="589" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">GND</text>
+<polyline points="850,440 870,440 870,500" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="870,500 904,500" fill="none" stroke="#1f2933" stroke-width="1.8"/><rect x="874" y="494.0" width="26" height="12" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<polyline points="904,500 930,500" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="918" cy="500" r="3.6" fill="#1f2933"/>
+<polyline points="918,500 918,545" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="918,545 918,589" fill="none" stroke="#1f2933" stroke-width="1.8"/><rect x="912.0" y="549" width="12" height="36" fill="#ffffff" stroke="#1f2933" stroke-width="1.6"/>
+<polyline points="918,592 918,600" fill="none" stroke="#1f2933" stroke-width="1.8"/><line x1="905" y1="600" x2="931" y2="600" stroke="#1f2933" stroke-width="2"/><line x1="910" y1="606" x2="926" y2="606" stroke="#1f2933" stroke-width="2"/><line x1="915" y1="612" x2="921" y2="612" stroke="#1f2933" stroke-width="2"/><text x="918" y="626" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">GND</text>
+<text x="894" y="528" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="middle">R2 220R</text>
+<text x="905" y="568" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="end">R3 10k</text>
+<polyline points="985,380 1210,380" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="1055" cy="90" r="3.6" fill="#1f2933"/>
+<polyline points="1055,90 1055,150" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="1055" cy="190" r="38" fill="#ffffff" stroke="#1f2933" stroke-width="1.8"/><path d="M1055,190 Q1075.7812396923985,197.14822099550648 1077.5954155810093,215.6726935618662" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M1055,190 Q1039.2524259152185,209.63957577442548 1029.3273064381337,212.5954155810092" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M1055,190 Q1022.2187603076015,182.85177900449352 1032.4045844189907,164.3273064381338" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M1055,190 Q1058.7475740847815,170.36042422557452 1080.6726935618663,167.4045844189908" fill="none" stroke="#1f2933" stroke-width="1.4"/><circle cx="1055" cy="190" r="4" fill="#1f2933"/><text x="1055" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#52606d" text-anchor="middle">FAN</text>
+<polyline points="1055,230 1055,380" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="1055" cy="380" r="3.6" fill="#1f2933"/>
+<circle cx="1160" cy="90" r="3.6" fill="#1f2933"/>
+<polyline points="1160,90 1160,150" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="1160" cy="190" r="38" fill="#ffffff" stroke="#1f2933" stroke-width="1.8"/><path d="M1160,190 Q1180.7812396923985,197.14822099550648 1182.5954155810093,215.6726935618662" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M1160,190 Q1144.2524259152185,209.63957577442548 1134.3273064381337,212.5954155810092" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M1160,190 Q1127.2187603076015,182.85177900449352 1137.4045844189907,164.3273064381338" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M1160,190 Q1163.7475740847815,170.36042422557452 1185.6726935618663,167.4045844189908" fill="none" stroke="#1f2933" stroke-width="1.4"/><circle cx="1160" cy="190" r="4" fill="#1f2933"/><text x="1160" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#52606d" text-anchor="middle">FAN</text>
+<polyline points="1160,230 1160,380" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="1160" cy="380" r="3.6" fill="#1f2933"/>
+<circle cx="1015" cy="90" r="3.6" fill="#1f2933"/>
+<polyline points="1015,90 1015,150" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="1015,150 1015,150" fill="none" stroke="#1f2933" stroke-width="1.8"/><line x1="1005" y1="150" x2="1025" y2="150" stroke="#1f2933" stroke-width="2"/><polygon points="1005,184 1025,184 1015,151" fill="#ffffff" stroke="#1f2933" stroke-width="1.8"/><polyline points="1015,184 1015,380" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<text x="1028" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="start">D1</text>
+<circle cx="1015" cy="380" r="3.6" fill="#1f2933"/>
+<polyline points="1210,90 1210,150" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="1210,150 1210,150" fill="none" stroke="#1f2933" stroke-width="1.8"/><line x1="1200" y1="150" x2="1220" y2="150" stroke="#1f2933" stroke-width="2"/><polygon points="1200,184 1220,184 1210,151" fill="#ffffff" stroke="#1f2933" stroke-width="1.8"/><polyline points="1210,184 1210,380" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<text x="1223" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="start">D2</text>
+<polyline points="800,660 800,720 900,720" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="900,720 938,706" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<circle cx="900" cy="720" r="3.6" fill="#1f2933"/>
+<text x="919" y="700" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#1f2933" text-anchor="middle">SW2</text>
+<text x="919" y="745" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#52606d" text-anchor="middle">manual</text>
+<polyline points="940,720 980,720" fill="none" stroke="#1f2933" stroke-width="1.8"/>
+<polyline points="980,720 980,728" fill="none" stroke="#1f2933" stroke-width="1.8"/><line x1="967" y1="728" x2="993" y2="728" stroke="#1f2933" stroke-width="2"/><line x1="972" y1="734" x2="988" y2="734" stroke="#1f2933" stroke-width="2"/><line x1="977" y1="740" x2="983" y2="740" stroke="#1f2933" stroke-width="2"/><text x="980" y="754" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="middle">GND</text>
+<rect x="120" y="600" width="330" height="150" rx="8" fill="#f7fafc" stroke="#9aa5b1" stroke-width="1.2"/>
+<text x="134" y="622" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1f2933" text-anchor="start">NOTES</text>
+<text x="134" y="638" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">1. All grounds are the same node (common ground).</text>
+<text x="134" y="654" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">2. R3 (10k) holds the gate LOW: fan stays OFF during boot/reset.</text>
+<text x="134" y="670" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">3. D1/D2 are flyback diodes across each fan (cathode to +12V).</text>
+<text x="134" y="686" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">4. Set LM2596 output to exactly 5.0V before connecting the ESP32.</text>
+<text x="134" y="702" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">5. DHT22 pull-up R1 = 10k to 3.3V (do not power it from 5V).</text>
+<text x="134" y="718" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">6. Fan current = 2 x fan rating; stay below MOSFET + adapter limits.</text>
+<text x="134" y="734" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#52606d" text-anchor="start">7. F1 2A fuse and SW1 main switch are safety parts, do not omit.</text>
+<text x="650" y="795" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#9aa5b1" text-anchor="middle">Smart Shoe Dryer — Microcontroller &amp; IoT course project</text>
+</svg>

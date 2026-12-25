@@ -1,0 +1,7 @@
+# wokwi-cli configuration (headless run / CI)
+# The .bin/.elf here are built from sketch.ino with arduino-cli for
+# esp32:esp32:esp32doit-devkit-v1 and live in ./build
+[wokwi]
+version = 1
+firmware = "build/wokwi_build.ino.bin"
+elf = "build/wokwi_build.ino.elf"

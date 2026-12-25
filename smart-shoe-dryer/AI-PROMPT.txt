@@ -1,0 +1,253 @@
+SMART SHOE DRYER — IMPLEMENTATION PROMPT (paste this whole file into the AI on the laptop)
+=============================================================================================
+
+ROLE
+You are a senior Node-RED + Node-RED Dashboard 2.0 engineer. Your job is to install, wire up,
+verify and bug-fix a finished Smart Shoe Dryer dashboard on THIS machine, end to end, until every
+check below passes. Do not stop at "looks good" — prove it with commands and their output.
+
+DO NOT redesign anything. The UI is a single 135 KB `ui-template`, it is already tested, and it is
+generated from fragments. Treat it as a shipped artifact: import it, verify it, only fix real defects.
+
+
+1. WHAT YOU HAVE
+---------------
+This folder (find it first — it may be `smart-shoe-dryer/` anywhere under the user's home or Downloads):
+
+  flow/flow.json                 ← IMPORT THIS. Standalone: 28 nodes, includes every phase.
+  source/template.part1.html     ← markup: shell, rail, hero, insights
+  source/template.part2.html     ← markup: twin, history, health, streaks, log, palette, settings
+  source/template.part3.js       ← component script (all logic)
+  source/base.css                ← design tokens + themes (from phase 1)
+  source/extra.css               ← phase 2 styles
+  source/phase3.css              ← phase 3 styles
+  source/build-template.js       ← fragments + CSS → template.vue
+  source/gen.js                  ← template.vue + icons.json → flow/flow.json
+  source/make-icons.js           ← regenerates icons.json (PNG, zlib only)
+  source/icons.json              ← base64 192px + 512px icons
+  source/template.vue            ← assembled SFC (regenerate, don't hand-edit)
+  tools/selftest.js              ← 47 automated checks against flow/flow.json
+  reference/phase1/, phase2/     ← earlier standalone flows (context only, do not import)
+  START-HERE.md                  ← human install notes
+
+Runtime contract (already built in — do not change):
+  Broker      broker.hivemq.com:1883
+  Prefix      shoedryer/esp32-01          (appears as `const PREFIX` in fn-read, fn-cmd, fn-sched)
+  Topics      <prefix>/telemetry   plain JSON, every 5 s
+              <prefix>/state       retained JSON, {state,fan,duration_min,remain_s,reason}
+              <prefix>/status      retained LWT "online"/"offline"
+              <prefix>/cmd         plain text: START | START 60 | STOP
+  States      IDLE | RUNNING | DONE | FAULT
+  Reasons     boot | manual | timer | dry | over_temp | sensor_fail
+  Device rules   auto-stop at RH <= 45 % held 10 min, only after 15 min running
+                 safety cutoff at 45 C
+                 timer presets 60 / 90 / 120 min
+
+
+2. STEP 0 — RECON (do this before touching anything)
+---------------------------------------------------
+Run and show the output of:
+
+  node -v ; npm -v ; node-red -v
+
+Then confirm Dashboard 2.0 is present. Check:
+
+  ls ~/.node-red/node_modules/@flowfuse/node-red-dashboard/package.json
+
+(or on Windows: `dir "%USERPROFILE%\.node-red\node_modules\@flowfuse\node-red-dashboard"`)
+
+Rules:
+- Node-RED >= 3.1 and Dashboard 2.0 >= 1.11 are required.
+- If Dashboard 2.0 is missing:  cd ~/.node-red && npm install @flowfuse/node-red-dashboard
+  then restart Node-RED and re-check. Do not install Dashboard 1.x (`node-red-dashboard`) — the
+  `ui-template`, `ui-notification`, `ui-base/ui-page/ui-group` schema here is 2.0 only.
+- Find the Node-RED user dir. Default: ~/.node-red (Windows: %USERPROFILE%\.node-red).
+
+Record: Node-RED version, Dashboard 2.0 version, user dir, whether Node-RED is currently running,
+and the flows file name (usually flows.json).
+
+
+3. STEP 1 — BACK UP, THEN IMPORT
+--------------------------------
+1. Copy the existing flows file to a timestamped backup:
+     cp <userdir>/flows.json <userdir>/flows.backup-$(date +%Y%m%d-%H%M%S).json
+   (Windows PowerShell: Copy-Item flows.json "flows.backup-$(Get-Date -f yyyyMMdd-HHmmss).json")
+2. Validate the package flow before importing:
+     node -e "const f=require('./flow/flow.json');console.log('nodes',f.nodes.length,'flows',f.flows.length)"
+   Expect `nodes 28 flows 0`.
+3. Import `flow/flow.json`.
+   - Preferred (no UI clicking): stop Node-RED, then merge into flows.json. Safest approach is to
+     append the package's nodes into the existing array and write a `flows` entry if you want a tab.
+     If you are not confident merging JSON, import through the editor instead:
+       Node-RED editor → menu → Import → select flow/flow.json → "new flow" → Import → Deploy.
+   - Do NOT import reference/phase1/flow.json or reference/phase2/flow.json — they contain the same
+     node ids and would create duplicates.
+4. Deploy (Full deploy).
+5. Confirm in the editor: one tab, 28 nodes, no red error triangles, no "unknown node type".
+
+If you merge programmatically, keep the node array flat (all package nodes at top level, no
+`z` property) — the package was generated that way and the template expects the single group.
+
+
+4. STEP 2 — VERIFY STATIC INTEGRITY (must be 100 % green)
+--------------------------------------------------------
+  node tools/selftest.js
+
+Expect the last line: `ALL CHECKS PASSED  (47 passed)` and exit code 0.
+If anything fails, report the exact failing line and fix the cause in `source/gen.js`, rebuild, and
+re-run. Do not "fix" the test to make it pass.
+
+
+5. STEP 3 — VERIFY THE LIVE INSTALL
+-----------------------------------
+Start Node-RED (or restart it). Then:
+
+A. Dashboard loads
+   - Open http://localhost:1880/ui/chamber
+   - Expect: near-black page, aurora glow, one glass panel, big state tile, control deck, view tabs.
+   - Open the browser console: zero errors, zero warnings about unknown Vue components.
+   - No `NaN`, no `undefined`, no `[object Object]` anywhere on the page.
+
+B. All four views render
+   - hero (default), twin, history, health. Click each tab. Nothing blank, nothing throws.
+   - Ctrl/Cmd+K opens the command palette. `?` opens the shortcut sheet. Esc closes both.
+
+C. PWA endpoints
+   curl -s -D - http://localhost:1880/sd/manifest.webmanifest
+   curl -s -D - http://localhost:1880/sd/sw.js
+   curl -s -o icon192.png -w "%{http_code} %{content_type}\n" http://localhost:1880/sd/icon-192.png
+   Expect: 200; application/manifest+json; application/javascript WITH header
+   `service-worker-allowed: /`; image/png. Chrome should offer Install on localhost.
+
+D. MQTT round trip (use the user's broker settings; default broker.hivemq.com:1883)
+   Publish a fake status, state, then telemetry — the dashboard must react within a second:
+
+   mosquitto_pub -h broker.hivemq.com -p 1883 -t "shoedryer/esp32-01/status" -m "online" -r -q 1
+   mosquitto_pub -h broker.hivemq.com -p 1883 -t "shoedryer/esp32-01/state" -m '{"state":"RUNNING","fan":1,"duration_min":60,"remain_s":3600,"reason":"boot"}' -r -q 1
+   mosquitto_pub -h broker.hivemq.com -p 1883 -t "shoedryer/esp32-01/telemetry" -m '{"t":26.4,"h":71.0,"fan":1,"state":"RUNNING","duration_min":60,"remain_s":3595,"rssi":-61,"uptime_s":2410}' -q 1
+
+   Expect: status chip online; state tile RUNNING; temp/RH update; countdown runs.
+
+E. Command path
+   In the UI press Start 60 (owner mode). Watch the MQTT traffic — you must see exactly:
+     topic shoedryer/esp32-01/cmd, payload "START 60"
+   Then Stop → payload "STOP".
+   Then press Start repeatedly 7 times in under a minute → the 7th must toast
+   "Rate limited — 6 commands per minute" and publish nothing.
+
+   If no device is publishing, use the simulator flow (Section 7) to see the loop react.
+
+F. Finish + fault + offline
+   Publish a DONE state, a FAULT state, and a retained "offline" status (commands in section 5 of
+   START-HERE.md). Expect: toast, mission-log entry, new History row, calendar cell, badge
+   progress, and (if configured) a Telegram message.
+
+
+6. STEP 4 — CONFIGURE FOR THE USER
+----------------------------------
+Ask before changing any of these, then apply and re-deploy:
+
+1. MQTT broker — if the user does not want broker.hivemq.com, edit the `mqtt-broker` config node
+   (id `cfg-mqtt`): host, port, TLS, username/password. If they use a local broker, also drop the
+   public-broker warning.
+2. Prefix — `shoedryer/esp32-01` is written in THREE function nodes as `const PREFIX`:
+   `fn-read`, `fn-cmd`, `fn-sched`. Change all three to the same value, and nothing else.
+   After changing, re-run `node tools/selftest.js` (it hardcodes the old prefix, so update
+   `const P = '...'` at the top of tools/selftest.js to match, then re-run).
+3. Telegram (optional, off by default). Env vars must exist BEFORE Node-RED starts:
+     Windows:  setx SD_TELEGRAM_TOKEN "123456:ABC..."   then  setx SD_TELEGRAM_CHAT "-100..."
+               (close and reopen the terminal, then restart Node-RED)
+     Linux/macOS: export them in the shell/service unit or systemd Environment=.
+   With either unset, `fn-notify` returns null — no errors, no network calls. Verify by checking
+   the debug sidebar stays silent after a DONE state.
+4. Rated draw / tariff for the energy estimate: these are dashboard settings (settings sheet,
+   saved in localStorage), defaults 45 W and 0.15 per kWh. Tell the user they are estimates.
+
+
+7. STEP 5 — MAKE THE DASHBOARD SELF-TESTING (recommended)
+--------------------------------------------------------
+The package ships a simulator button in the flow (`inj-sim`, "sim telemetry 5s") and a
+`inj-will` seed. To demo without hardware:
+- Enable `inj-sim` (it repeats every 5 s) and leave the real telemetry disconnected, OR
+- Publish from the shell with the commands in START-HERE.md section 5.
+
+Never leave `inj-sim` enabled in production alongside a real device — two publishers on the same
+telemetry topic will make the charts jitter.
+
+
+8. IF YOU MUST EDIT THE UI (only for a genuine defect)
+-----------------------------------------------------
+Never edit `flow.json`'s template string by hand, and never edit `template.vue` directly — it is
+generated. The loop is:
+
+  cd source
+  # edit template.part1.html / template.part2.html / template.part3.js / *.css
+  node build-template.js        # → source/template.vue
+  node gen.js                   # → ../flow/flow.json  (embeds the new template)
+  node ../tools/selftest.js     # must stay 47/47
+  # then re-import flow/flow.json (or replace the template node's `format` field) and deploy
+
+Hard rules while editing:
+- Keep the flow ACYCLIC. Data flows MQTT → fn-read → switches → template. The only return path is
+  the template's `send()` into `fn-cmd`. Never wire a switch output back into `fn-read`.
+- A Node-RED `switch` evaluates ONE property per node. That is why there are two: `sw-routeA`
+  splits `msg.ui`, `sw-routeN` splits `msg.notify`. Do not merge them into one 3-way switch —
+  the second rule would test `ui` again and `notify` objects would leak onto the `/cmd` topic.
+- Switch rule type for "exists" is `nnull` (not `nonnull`). `nonnull` is silently invalid.
+- Every switch needs `wires.length === outputs === rules.length`.
+- Guest mode (`?guest=1`) must never call `send()`. The server-side rate limit in `fn-cmd` stays.
+- Keep `format: tpl` on `tmpl-shell` as raw Vue SFC text; keep `templateScope: 'local'`.
+- No external CDNs except Google Fonts (with system fallbacks). No new npm packages.
+- Never invent sensor values. Anything derived (energy, cost, ETA, dew point) must stay labelled
+  as an estimate in the UI.
+
+
+9. KNOWN PITFALLS — check these first when something breaks
+-----------------------------------------------------------
+- Blank dashboard / raw `{{ }}` on screen: the `ui-template` node lost its `format` content, or
+  `templateScope` is not `local`. Re-import flow.json.
+- "Unknown node type ui-template": Dashboard 1.x installed, or 2.0 not loaded. Check the palette
+  version, restart Node-RED.
+- Nothing updates: wrong prefix in the three function nodes, or the MQTT broker node has a bad
+  host/TLS setting, or the topics are being published on a different broker.
+- Charts empty but tile updates: the template receives `{ui:{...}}` objects only. If you add a node
+  that sends raw payloads into `tmpl-shell`, wrap them as `{ui:{kind:'telemetry',...}}`.
+- Sessions/history vanish on restart: flow context is in-memory by default. Add to settings.js:
+    contextStorage: { default: { module: 'localfilesystem' } }
+  and then `flow.set('sd:sessions', ...)` survives restarts.
+- Service worker not registering: it needs a secure context (https or localhost) and the
+  `Service-Worker-Allowed: /` header. Both are already handled in `fn-asset`.
+- Install prompt missing: Chrome requires HTTPS/localhost + a manifest + a registered SW +
+  192/512 icons. All present; check the console for the exact reason.
+- Telegram silent: env var read at process start. `setx` alone is not enough — restart Node-RED.
+- Auto-stop never fires: it needs RH <= 45 % for 120 consecutive 5 s samples AND >= 15 min since
+  `sd:startedAt`. With a 5 s simulator that is 10 real minutes. Use the selftest to prove the logic
+  instead of waiting.
+- Duplicate STOP every 5 s: the latch (`sd:autoStopAt` 2 min, `sd:overTempAt` 30 s) was removed.
+  Restore it.
+- Group looks too short: Dashboard 2.0 treats group `height` as a minimum; the template scrolls
+  internally. This is expected, not a bug.
+
+
+10. DEFINITION OF DONE — report against each line
+-------------------------------------------------
+[ ] `node tools/selftest.js` → 47 passed, exit 0
+[ ] flow imported, 28 nodes, deployed with no error badges, no unknown types
+[ ] http://localhost:1880/ui/chamber renders; console clean; no NaN/undefined
+[ ] hero, twin, history, health all render; Ctrl+K palettes, ? shortcuts, Esc closes
+[ ] /sd/manifest.webmanifest, /sd/sw.js, /sd/icon-192.png all 200 with correct types;
+    sw.js carries `service-worker-allowed: /`
+[ ] MQTT status/state/telemetry round trip updates the UI live
+[ ] Start 60 → `START 60` on <prefix>/cmd; Stop → `STOP`; 7th rapid command → rate-limit toast
+[ ] DONE → toast + log + history row + calendar cell; FAULT → warning; offline → schedule warned
+[ ] prefix confirmed identical in fn-read, fn-cmd, fn-sched (state the value you set)
+[ ] Telegram: unset = silent; set = message arrives (state which one the user chose)
+[ ] contextStorage advice given if they want history to survive restarts
+[ ] a short handover note: dashboard URL, prefix, broker, what the energy estimate assumes,
+    and the rebuild loop (`node build-template.js` → `node gen.js` → re-import)
+
+Report as a table: item | expected | observed | pass/fail. Do not claim a pass you did not observe.
+If something cannot be tested on this machine (no ESP32, no mosquitto client), say so explicitly
+and give the exact command the user can run to finish that check.
+
+WORK UNTIL EVERY LINE ABOVE IS GREEN.

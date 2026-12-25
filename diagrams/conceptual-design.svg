@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="780" viewBox="0 0 1100 780"><rect width="1100" height="780" fill="#ffffff"/>
+<text x="550" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1f2933" text-anchor="middle">SMART SHOE DRYER — CONCEPTUAL DESIGN</text>
+<text x="550" y="56" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">Simple wooden cabinet, two 12V fans on the top panel, shoes placed inside, no ducting</text>
+<rect x="230" y="110" width="470" height="480" rx="6" fill="#e8d5b7" stroke="#6d4c41" stroke-width="6"/>
+<rect x="252" y="132" width="426" height="436" rx="4" fill="#faf6ef" stroke="#a1887f" stroke-width="2"/>
+<rect x="252" y="132" width="426" height="120" fill="#e0d3c0" stroke="#a1887f" stroke-width="2"/>
+<text x="465" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#6d4c41" text-anchor="middle">TOP PANEL (inside view)</text>
+<circle cx="370" cy="205" r="46" fill="#ffffff" stroke="#1f2933" stroke-width="1.8"/><path d="M370,205 Q396.41939541711383,213.6531096261394 397.35234517701116,236.07747115383802" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M370,205 Q352.20030505526444,228.77422330588348 338.922528846162,232.35234517701116" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M370,205 Q331.58060458288617,196.3468903738606 342.64765482298884,173.92252884616198" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M370,205 Q375.79969494473556,181.22577669411652 401.077471153838,177.64765482298884" fill="none" stroke="#1f2933" stroke-width="1.4"/><circle cx="370" cy="205" r="4" fill="#1f2933"/>
+<text x="370" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#6d4c41" text-anchor="middle">FAN 1</text>
+<polyline points="352,148 352,118" fill="none" stroke="#0288d1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="352,118 357.5,130.0 346.5,130.0" fill="#0288d1"/>
+<polyline points="370,148 370,118" fill="none" stroke="#0288d1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="370,118 375.5,130.0 364.5,130.0" fill="#0288d1"/>
+<polyline points="388,148 388,118" fill="none" stroke="#0288d1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="388,118 393.5,130.0 382.5,130.0" fill="#0288d1"/>
+<circle cx="560" cy="205" r="46" fill="#ffffff" stroke="#1f2933" stroke-width="1.8"/><path d="M560,205 Q586.4193954171138,213.6531096261394 587.3523451770111,236.07747115383802" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M560,205 Q542.2003050552644,228.77422330588348 528.922528846162,232.35234517701116" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M560,205 Q521.5806045828862,196.3468903738606 532.6476548229889,173.92252884616198" fill="none" stroke="#1f2933" stroke-width="1.4"/><path d="M560,205 Q565.7996949447356,181.22577669411652 591.077471153838,177.64765482298884" fill="none" stroke="#1f2933" stroke-width="1.4"/><circle cx="560" cy="205" r="4" fill="#1f2933"/>
+<text x="560" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#6d4c41" text-anchor="middle">FAN 2</text>
+<polyline points="542,148 542,118" fill="none" stroke="#0288d1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="542,118 547.5,130.0 536.5,130.0" fill="#0288d1"/>
+<polyline points="560,148 560,118" fill="none" stroke="#0288d1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="560,118 565.5,130.0 554.5,130.0" fill="#0288d1"/>
+<polyline points="578,148 578,118" fill="none" stroke="#0288d1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="578,118 583.5,130.0 572.5,130.0" fill="#0288d1"/>
+<rect x="252" y="520" width="426" height="48" fill="#e0d3c0" stroke="#a1887f" stroke-width="2"/>
+<g transform="translate(390,508) scale(1,1)"><path d="M-52,0 q0,-26 22,-30 l34,0 q12,2 20,16 l10,14 z" fill="#5d4037" stroke="#1f2933" stroke-width="1.6"/><rect x="-52" y="0" width="96" height="12" rx="5" fill="#37474f" stroke="#1f2933" stroke-width="1.4"/><path d="M-40,-14 q14,-10 30,-8" fill="none" stroke="#8d6e63" stroke-width="1.4"/></g>
+<g transform="translate(520,508) scale(-1,1)"><path d="M-52,0 q0,-26 22,-30 l34,0 q12,2 20,16 l10,14 z" fill="#5d4037" stroke="#1f2933" stroke-width="1.6"/><rect x="-52" y="0" width="96" height="12" rx="5" fill="#37474f" stroke="#1f2933" stroke-width="1.4"/><path d="M-40,-14 q14,-10 30,-8" fill="none" stroke="#8d6e63" stroke-width="1.4"/></g>
+<text x="465" y="556" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#6d4c41" text-anchor="middle">shoes rest directly on the cabinet floor</text>
+<rect x="600" y="330" width="56" height="76" rx="6" fill="#eceff1" stroke="#1f2933" stroke-width="1.6"/>
+<polyline points="610,344 646,344" fill="none" stroke="#b0bec5" stroke-width="2"/>
+<polyline points="610,356 646,356" fill="none" stroke="#b0bec5" stroke-width="2"/>
+<polyline points="610,368 646,368" fill="none" stroke="#b0bec5" stroke-width="2"/>
+<polyline points="610,380 646,380" fill="none" stroke="#b0bec5" stroke-width="2"/>
+<text x="628" y="424" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#52606d" text-anchor="middle">DHT22</text>
+<polyline points="628,406 628,470 700,470" fill="none" stroke="#f9a825" stroke-width="1.8" stroke-dasharray="4 3"/>
+<rect x="740" y="250" width="180" height="190" rx="8" fill="#eceff1" stroke="#1f2933" stroke-width="2"/>
+<text x="830" y="276" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1f2933" text-anchor="middle">CONTROLLER BOX</text>
+<text x="830" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#52606d" text-anchor="middle">(rear / side of cabinet)</text>
+<text x="830" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#37474f" text-anchor="middle">• ESP32 DevKit V1</text>
+<text x="830" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#37474f" text-anchor="middle">• LM2596 (12V→5V)</text>
+<text x="830" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#37474f" text-anchor="middle">• MOSFET module</text>
+<text x="830" y="382" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#37474f" text-anchor="middle">• fuse + switch</text>
+<polyline points="740,340 700,340" fill="none" stroke="#f9a825" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="716" y="332" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="400" fill="#8d6e00" text-anchor="middle">sensor</text>
+<polyline points="740,380 700,380" fill="none" stroke="#c62828" stroke-width="2.4"/>
+<text x="712" y="372" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="400" fill="#c62828" text-anchor="middle">12V fan</text>
+<rect x="380" y="590" width="60" height="26" rx="4" fill="#546e7a" stroke="#1f2933" stroke-width="1.4"/>
+<text x="410" y="607" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="400" fill="#ffffff" text-anchor="middle">12V IN</text>
+<text x="410" y="634" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#52606d" text-anchor="middle">DC jack + main switch + fuse</text>
+<text x="465" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#0288d1" text-anchor="middle">warm/moist air is pushed out through the top fans</text>
+<polyline points="880,470 880,510 770,510" fill="none" stroke="#0288d1" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="770,510 782.0,504.5 782.0,515.5" fill="#0288d1"/>
+<text x="886" y="470" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#0288d1" text-anchor="start">air circulation</text>
+<polyline points="200,110 200,590" fill="none" stroke="#9aa5b1" stroke-width="1.2" stroke-dasharray="5 4"/>
+<polyline points="200,590 200,110" fill="none" stroke="#9aa5b1" stroke-width="1.2" stroke-dasharray="5 4"/>
+<polygon points="200,110 205.5,122.0 194.5,122.0" fill="#9aa5b1"/>
+<text x="190" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#52606d" text-anchor="end">H (TBD)</text>
+<polyline points="230,620 700,620" fill="none" stroke="#9aa5b1" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="465" y="640" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#52606d" text-anchor="middle">W (TBD)</text>
+<rect x="740" y="480" width="300" height="170" rx="8" fill="#faf6ef" stroke="#a1887f" stroke-width="2"/>
+<text x="890" y="502" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1f2933" text-anchor="middle">TOP VIEW — fan layout</text>
+<rect x="770" y="516" width="240" height="110" fill="none" stroke="#6d4c41" stroke-width="2"/>
+<circle cx="830" cy="571" r="34" fill="none" stroke="#1f2933" stroke-width="1.6"/>
+<polyline points="830,571 854.4320081404336,579.8925237264674" fill="none" stroke="#1f2933" stroke-width="1.4"/>
+<polyline points="830,571 821.1074762735326,595.4320081404336" fill="none" stroke="#1f2933" stroke-width="1.4"/>
+<polyline points="830,571 805.5679918595664,562.1074762735326" fill="none" stroke="#1f2933" stroke-width="1.4"/>
+<polyline points="830,571 838.8925237264674,546.5679918595664" fill="none" stroke="#1f2933" stroke-width="1.4"/>
+<circle cx="950" cy="571" r="34" fill="none" stroke="#1f2933" stroke-width="1.6"/>
+<polyline points="950,571 974.4320081404336,579.8925237264674" fill="none" stroke="#1f2933" stroke-width="1.4"/>
+<polyline points="950,571 941.1074762735326,595.4320081404336" fill="none" stroke="#1f2933" stroke-width="1.4"/>
+<polyline points="950,571 925.5679918595664,562.1074762735326" fill="none" stroke="#1f2933" stroke-width="1.4"/>
+<polyline points="950,571 958.8925237264674,546.5679918595664" fill="none" stroke="#1f2933" stroke-width="1.4"/>
+<text x="890" y="646" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="400" fill="#6d4c41" text-anchor="middle">two fans side by side, air blows upward</text>
+<text x="550" y="700" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#9aa5b1" text-anchor="middle">Note: dimensions and final material are not fixed yet — placeholders H / W above.</text>
+</svg>

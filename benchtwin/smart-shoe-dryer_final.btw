@@ -1,0 +1,412 @@
+%BTW 1
+;; BenchTwin project file. Open it in BenchTwin (benchtwin.com): Share / Import, or drag it onto the bench.
+;; Holds the circuit, the code and the 3D models. Units: millimetres and degrees.
+
+@PROJECT name="Smart Shoe Dryer" app="3.81.0" saved="2026-12-08T20:02:25.420Z" bench="508x355.6" next=42
+@PART u17 esp32 x=61 z=-68 rot=0 label="ESP32 1"
+  +set power="usb" mount="u22" fix="tape"
+@PART u22 bb-esp32-base x=37 z=-26 rot=0 label="BB1"
+  +set lift=1
+@PART u24 dht22 x=103.04 z=-17.65 rot=0 label="DHT 1"
+  +set temp=22 humidity=85 lift=1 mount="u22" fix="tape"
+@PART u23 res x=40.86 z=13.85 rot=0 label="R1 (gate 220)"
+  +set ohms=220 lift=1 mount="u22" fix="solder"
+@PART u33 res x=66 z=4 rot=0 label="R3 (DHT pull-up 10k)"
+  +set ohms=10000 lift=1 mount="u22" fix="solder"
+@PART u32 pd-trigger-pps x=125.26 z=88.2 rot=0 label="PS1"
+  +set plugged=yes
+@PART u26 fan-30x30x10-12v x=129 z=-64 rot=0 label="Kipas 1"
+  +set mount="u22" fix="tape"
+@PART u34 fan-30x30x10-12v x=129 z=-32 rot=0 label="Kipas 2"
+  +set mount="u22" fix="tape"
+@PART u38 m-irlz44n x=25.24 z=80.5 rot=0 label="Q1"
+@PART u39 res x=90 z=4 rot=0 label="R2 (gate pull-down 10k)"
+  +set ohms=10000 lift=1 mount="u22" fix="solder"
+@PART u41 d-1n4001 x=-12 z=58 rot=0 label="D1"
+  +set lift=4
+@WIRE from="u17|D26" to="u22|a10" color="#6a1b9a"
+@WIRE from="u23|1" to="u22|b10" color="#6a1b9a"
+@WIRE from="u23|2" to="u22|a12" color="#6a1b9a"
+@WIRE from="u17|3V3" to="u22|a14" color="#ef6c00"
+@WIRE from="u24|VCC" to="u17|VIN" color="#ef6c00"
+@WIRE from="u33|1" to="u22|d14" color="#f4c20d"
+@WIRE from="u17|D4" to="u22|a16" color="#2e7d32"
+@WIRE from="u24|DATA" to="u22|b16" color="#2e7d32"
+@WIRE from="u33|2" to="u22|c16" color="#f4c20d"
+@WIRE from="u26|−" to="u22|b22"
+@WIRE from="u34|−" to="u22|c22"
+@WIRE from="u32|OUT+" to="u22|B+50" color="#d32f2f"
+@WIRE from="u32|OUT−" to="u22|B−50"
+@WIRE from="u17|GND" to="u22|B−47"
+@WIRE from="u24|GND" to="u22|B−46"
+@WIRE from="u38|G" to="u22|c12" color="#6a1b9a"
+@WIRE from="u39|1" to="u22|d12" color="#6a1b9a"
+@WIRE from="u39|2" to="u22|B−48"
+@WIRE from="u38|D" to="u22|a22"
+@WIRE from="u38|S" to="u22|B−49"
+@WIRE from="u26|+" to="u22|B+49" color="#d32f2f"
+@WIRE from="u34|+" to="u22|B+47" color="#d32f2f"
+@WIRE from="u41|A" to="u22|d22"
+@WIRE from="u41|K" to="u22|B+46" color="#d32f2f"
+@CODE lang=arduino lines=358
+| // ============================================================
+| //  SMART SHOE DRYER - ESP32
+| //  Board   : DOIT ESP32 DEVKIT V1
+| //  Library : DHT sensor library (Adafruit)
+| //
+| //  Kontrol : HYBRID TIMER + HUMIDITY EARLY-STOP
+| //    - Durasi dipilih (60 / 90 / 120 menit)
+| //    - Kipas jalan sampai timer habis
+| //    - ATAU berhenti lebih awal kalau RH <= 45% selama 10 menit
+| //      (baru boleh setelah 15 menit berjalan)
+| //    - Suhu hanya dimonitor + safety cutoff 45 C
+| //    - Tombol fisik DIHAPUS. Kontrol lewat Serial / MQTT.
+| //
+| //  USE_MQTT 0 = simulasi lokal (BenchTwin), 1 = MQTT aktif
+| // ============================================================
+| 
+| #include <stdio.h>
+| #include <string.h>
+| #include <ctype.h>
+| #include <DHT.h>
+| 
+| #define USE_MQTT 0
+| 
+| // ---------- PIN ----------
+| #define PIN_DHT   4     // DHT22 DATA
+| #define PIN_FAN   26    // MOSFET gate (lewat R1)
+| #define PIN_LED   2     // LED bawaan board
+| 
+| // ---------- PARAMETER ----------
+| #define SAMPLE_MS             3000UL
+| #define PUBLISH_MS            5000UL
+| #define RH_STOP_PCT           45.0f
+| #define RH_CONFIRM_MS         (10UL * 60UL * 1000UL)
+| #define MIN_RUN_MS            (15UL * 60UL * 1000UL)
+| #define TEMP_CUTOFF_C         45.0f
+| #define DHT_FAIL_LIMIT        5
+| #define DEFAULT_DURATION_MIN  90
+| #define REQUIRE_SENSOR_FOR_START 1
+| 
+| #if USE_MQTT
+| #include <WiFi.h>
+| #include <PubSubClient.h>
+| const char* WIFI_SSID = "Wokwi-GUEST";
+| const char* WIFI_PASS = "";
+| const char* MQTT_HOST = "broker.hivemq.com";
+| const uint16_t MQTT_PORT = 1883;
+| #define MQTT_PREFIX "shoedryer/esp32-01"
+| #define TOPIC_STATE  MQTT_PREFIX "/state"
+| #define TOPIC_TELEM  MQTT_PREFIX "/telemetry"
+| #define TOPIC_STATUS MQTT_PREFIX "/status"
+| #define TOPIC_CMD    MQTT_PREFIX "/cmd"
+| WiFiClient net;
+| PubSubClient mqtt(net);
+| unsigned long lastMqttTry = 0;
+| #endif
+| 
+| // ---------- STATE ----------
+| enum State { ST_IDLE, ST_RUNNING, ST_DONE, ST_FAULT };
+| State state = ST_IDLE;
+| 
+| DHT dht(PIN_DHT, DHT22);
+| 
+| float gTemp = NAN, gHum = NAN;
+| int   gDhtFails = 0;
+| float gDurationMin = DEFAULT_DURATION_MIN;
+| unsigned long runStartMs = 0;
+| unsigned long rhLowSince = 0;
+| unsigned long lastSample = 0, lastPublish = 0, lastPing = 0;
+| char stopReason[16] = "-";
+| bool  ledOn = false;
+| unsigned long lastLed = 0;
+| 
+| const char* stateName(State s) {
+|   switch (s) {
+|     case ST_IDLE:    return "IDLE";
+|     case ST_RUNNING: return "RUNNING";
+|     case ST_DONE:    return "DONE";
+|     case ST_FAULT:   return "FAULT";
+|   }
+|   return "?";
+| }
+| 
+| void fanSet(bool on) { digitalWrite(PIN_FAN, on ? HIGH : LOW); }
+| 
+| long remainSeconds() {
+|   if (state != ST_RUNNING) return 0;
+|   unsigned long total = (unsigned long)(gDurationMin * 60000UL);
+|   unsigned long el = millis() - runStartMs;
+|   return el >= total ? 0 : (long)((total - el) / 1000UL);
+| }
+| 
+| #if USE_MQTT
+| void publishState() {
+|   char buf[256];
+|   snprintf(buf, sizeof(buf),
+|            "{\"state\":\"%s\",\"fan\":%d,\"duration_min\":%d,"
+|            "\"remain_s\":%ld,\"reason\":\"%s\"}",
+|            stateName(state), state == ST_RUNNING ? 1 : 0,
+|            (int)gDurationMin, remainSeconds(), stopReason);
+|   mqtt.publish(TOPIC_STATE, buf, true);
+| }
+| #else
+| void publishState() {}
+| #endif
+| 
+| void goState(State s, const char* reason) {
+|   state = s;
+|   int i = 0;                  // salin teks alasan ke stopReason
+|   while (reason[i] && i < 15) { stopReason[i] = reason[i]; i++; }
+|   stopReason[i] = '\0';
+|   switch (s) {
+|     case ST_RUNNING:
+|       runStartMs = millis();
+|       rhLowSince = 0;
+|       fanSet(true);
+|       Serial.printf("[STATE] RUNNING (%d min)\n", (int)gDurationMin);
+|       break;
+|     case ST_IDLE:
+|       fanSet(false);
+|       Serial.println("[STATE] IDLE");
+|       break;
+|     case ST_DONE:
+|       fanSet(false);
+|       Serial.printf("[STATE] DONE (%s)\n", reason);
+|       break;
+|     case ST_FAULT:
+|       fanSet(false);
+|       Serial.printf("[STATE] FAULT (%s)\n", reason);
+|       break;
+|   }
+|   publishState();
+| }
+| 
+| void startCycle(float minutes) {
+| #if REQUIRE_SENSOR_FOR_START
+|   if (gDhtFails > 0 || isnan(gTemp) || isnan(gHum)) {
+|     Serial.println("[CMD] START ignored: sensor not ready (check DHT22 on GPIO4)");
+|     return;
+|   }
+| #endif
+|   if (minutes >= 1 && minutes <= 240) {
+|     gDurationMin = minutes;
+|   }
+|   goState(ST_RUNNING, "-");
+| }
+| 
+| void stopCycle() { goState(ST_IDLE, "manual"); }
+| 
+| // ---------- COMMAND ----------
+| // baca angka (boleh desimal) dari teks, tanpa sscanf
+| bool parseNumber(const char* p, float &out) {
+|   while (*p == ' ') p++;
+|   if (*p < '0' || *p > '9') return false;
+|   float v = 0;
+|   while (*p >= '0' && *p <= '9') { v = v * 10 + (*p - '0'); p++; }
+|   if (*p == '.') {
+|     p++;
+|     float f = 0.1f;
+|     while (*p >= '0' && *p <= '9') { v += (*p - '0') * f; f /= 10; p++; }
+|   }
+|   out = v;
+|   return true;
+| }
+| 
+| // cek awalan teks (huruf besar/kecil tidak dibedakan), tanpa strncmp/toupper
+| bool hasPrefix(const char* s, const char* pre) {
+|   int i = 0;
+|   while (pre[i]) {
+|     char c = s[i];
+|     if (c >= 'a' && c <= 'z') c = c - 32;
+|     if (c != pre[i]) return false;
+|     i++;
+|   }
+|   return true;
+| }
+| 
+| // START | STOP | START <menit> | DUR:<menit>
+| void handleCommand(const char* msg) {
+|   const char* s = msg;
+|   while (*s == ' ' || *s == '\t' || *s == '\r') s++;
+|   if (*s == '\0') return;
+|   Serial.printf("[CMD] diproses: %s\n", s);
+| 
+|   float mins = 0;
+|   if (hasPrefix(s, "START ") && parseNumber(s + 6, mins)) {
+|     startCycle(mins);
+|   } else if (hasPrefix(s, "DUR:") && parseNumber(s + 4, mins)) {
+|     if (mins >= 1 && mins <= 240) gDurationMin = mins;
+|     Serial.printf("[CFG] durasi = %d min (ketik START untuk mulai)\n", (int)gDurationMin);
+|     publishState();
+|   } else if (hasPrefix(s, "START")) {
+|     startCycle(gDurationMin);
+|   } else if (hasPrefix(s, "STOP")) {
+|     stopCycle();
+|   } else {
+|     Serial.printf("[CMD] unknown: %s\n", s);
+|   }
+| }
+| 
+| void serialConsole() {
+|   static char buf[64];
+|   static uint8_t len = 0;
+|   while (Serial.available()) {
+|     char c = Serial.read();
+|     if (c == '\n' || c == '\r') {
+|       if (len) {
+|         buf[len] = '\0';
+|         Serial.printf("[SERIAL] %s\n", buf);
+|         handleCommand(buf);
+|         len = 0;
+|       }
+|     } else if (len < sizeof(buf) - 1) {
+|       buf[len++] = c;
+|     }
+|   }
+| }
+| 
+| #if USE_MQTT
+| void onMqtt(char* topic, byte* payload, unsigned int len) {
+|   char msg[64];
+|   if (len >= sizeof(msg)) len = sizeof(msg) - 1;
+|   memcpy(msg, payload, len);
+|   msg[len] = '\0';
+|   Serial.printf("[MQTT] %s -> %s\n", topic, msg);
+|   handleCommand(msg);
+| }
+| 
+| void mqttEnsure() {
+|   if (mqtt.connected() || WiFi.status() != WL_CONNECTED) return;
+|   if (millis() - lastMqttTry < 5000UL) return;
+|   lastMqttTry = millis();
+| 
+|   String cid = String("shoe-dryer-") + String((uint32_t)ESP.getEfuseMac(), HEX);
+|   if (mqtt.connect(cid.c_str(), nullptr, nullptr, TOPIC_STATUS, 0, true, "offline")) {
+|     Serial.println("[MQTT] connected");
+|     mqtt.publish(TOPIC_STATUS, "online", true);
+|     mqtt.subscribe(TOPIC_CMD);
+|     publishState();
+|   } else {
+|     Serial.printf("[MQTT] connect failed rc=%d (local control unaffected)\n", mqtt.state());
+|   }
+| }
+| 
+| void publishTelemetry() {
+|   char buf[256];
+|   snprintf(buf, sizeof(buf),
+|            "{\"t\":%.1f,\"h\":%.1f,\"fan\":%d,\"state\":\"%s\","
+|            "\"duration_min\":%d,\"remain_s\":%ld,\"rssi\":%d,\"uptime_s\":%lu}",
+|            isnan(gTemp) ? 0.0f : gTemp, isnan(gHum) ? 0.0f : gHum,
+|            state == ST_RUNNING ? 1 : 0, stateName(state),
+|            (int)gDurationMin, remainSeconds(), WiFi.RSSI(), millis() / 1000UL);
+|   mqtt.publish(TOPIC_TELEM, buf);
+| }
+| #endif
+| 
+| // ---------- SETUP ----------
+| void setup() {
+|   Serial.begin(115200);
+|   delay(300);
+| 
+|   pinMode(PIN_FAN, OUTPUT);
+|   pinMode(PIN_LED, OUTPUT);
+|   fanSet(false);              // fail-safe: kipas OFF dulu
+|   digitalWrite(PIN_LED, LOW);
+| 
+|   gDurationMin = DEFAULT_DURATION_MIN;
+|   Serial.printf("[BOOT] durasi default = %d min\n", (int)gDurationMin);
+| 
+|   dht.begin();
+| 
+| #if USE_MQTT
+|   WiFi.mode(WIFI_STA);
+|   WiFi.setAutoReconnect(true);
+|   WiFi.begin(WIFI_SSID, WIFI_PASS);
+|   mqtt.setServer(MQTT_HOST, MQTT_PORT);
+|   mqtt.setCallback(onMqtt);
+|   mqtt.setKeepAlive(30);
+| #endif
+| 
+|   goState(ST_IDLE, "boot");
+|   Serial.println("[BOOT] perintah: START | STOP | START <menit> | DUR:<menit>");
+| }
+| 
+| // ---------- LOOP ----------
+| void loop() {
+| #if USE_MQTT
+|   mqttEnsure();
+|   mqtt.loop();
+| #endif
+|   serialConsole();
+| 
+|   // --- sampling sensor tiap 3 detik ---
+|   if (millis() - lastSample >= SAMPLE_MS) {
+|     lastSample = millis();
+| 
+|     float t = dht.readTemperature();
+|     float h = dht.readHumidity();
+| 
+|     if (isnan(t) || isnan(h)) {
+|       if (++gDhtFails >= DHT_FAIL_LIMIT && state == ST_RUNNING) {
+|         Serial.printf("[DHT] gagal baca %d kali -> cek kabel DATA\n", gDhtFails);
+|         goState(ST_FAULT, "sensor_fail");
+|       }
+|     } else {
+|       gDhtFails = 0;
+|       gTemp = t;
+|       gHum  = h;
+| 
+|       // --- logika kontrol, hanya saat RUNNING ---
+|       if (state == ST_RUNNING) {
+|         unsigned long elapsed = millis() - runStartMs;
+| 
+|         // 1) safety: over-temperature
+|         if (gTemp > TEMP_CUTOFF_C) {
+|           goState(ST_FAULT, "over_temp");
+|         }
+|         // 2) timer habis
+|         else if (elapsed >= (unsigned long)(gDurationMin * 60000UL)) {
+|           goState(ST_DONE, "timer");
+|         }
+|         // 3) early-stop kelembapan
+|         else if (elapsed >= MIN_RUN_MS) {
+|           if (gHum <= RH_STOP_PCT) {
+|             if (rhLowSince == 0) rhLowSince = millis();
+|             else if (millis() - rhLowSince >= RH_CONFIRM_MS) goState(ST_DONE, "dry");
+|           } else {
+|             rhLowSince = 0;   // hysteresis
+|           }
+|         }
+|       }
+|     }
+|   }
+| 
+|   // --- telemetry tiap 5 detik ---
+|   if (millis() - lastPublish >= PUBLISH_MS) {
+|     lastPublish = millis();
+|     Serial.printf("[TELEM] t=%.1f h=%.1f fan=%d state=%s remain=%ld\n",
+|                   isnan(gTemp) ? 0.0f : gTemp,
+|                   isnan(gHum) ? 0.0f : gHum,
+|                   state == ST_RUNNING ? 1 : 0,
+|                   stateName(state), remainSeconds());
+| #if USE_MQTT
+|     if (mqtt.connected()) publishTelemetry();
+| #endif
+|   }
+| 
+|   // --- LED status ---
+|   switch (state) {
+|     case ST_RUNNING: digitalWrite(PIN_LED, HIGH); break;
+|     case ST_DONE:
+|       if (millis() - lastLed > 500) { lastLed = millis(); ledOn = !ledOn; digitalWrite(PIN_LED, ledOn); }
+|       break;
+|     case ST_FAULT:
+|       if (millis() - lastLed > 150) { lastLed = millis(); ledOn = !ledOn; digitalWrite(PIN_LED, ledOn); }
+|       break;
+|     case ST_IDLE: digitalWrite(PIN_LED, LOW); break;
+|   }
+| 
+|   delay(10);
+| }
+@END parts=11 wires=24 crc32=7C0F4BC1

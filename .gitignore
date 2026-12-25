@@ -1,0 +1,20 @@
+# kredensial — JANGAN pernah di-commit
+firmware/**/secrets.h
+firmware/**/build/
+*.bak
+*.v2bak
+*.orig
+
+# runtime / log
+logs/
+*.log
+node_modules/
+node_modules/
+npm-debug.log*
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

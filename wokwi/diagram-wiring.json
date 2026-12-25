@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "author": "Dzaky",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": -40.8,
+      "left": 60,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -180,
+      "left": -230,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_pull",
+      "top": -270,
+      "left": -140,
+      "attrs": {
+        "value": "10000"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_gate",
+      "top": -140,
+      "left": 200,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_pull_dn",
+      "top": -40,
+      "left": 250,
+      "attrs": {
+        "value": "10000"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 100,
+      "left": -60,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": -170,
+      "left": 380,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "fan1",
+      "top": -230,
+      "left": 560,
+      "attrs": {
+        "color": "cyan",
+        "label": "KIPAS 1"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "fan2",
+      "top": -170,
+      "left": 560,
+      "attrs": {
+        "color": "cyan",
+        "label": "KIPAS 2"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_fan",
+      "top": -120,
+      "left": 500,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t1",
+      "top": -300,
+      "left": -250,
+      "attrs": {
+        "text": "DHT22 -> GPIO4 (pull-up 10k ke 3V3)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t2",
+      "top": 40,
+      "left": -70,
+      "attrs": {
+        "text": "TOMBOL -> GPIO27 -> GND"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t3",
+      "top": -230,
+      "left": 350,
+      "attrs": {
+        "text": "GPIO26 -> 220R -> relay IN"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "t4",
+      "top": -330,
+      "left": 500,
+      "attrs": {
+        "text": "LED = pengganti kipas 12V"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:3V3",
+      "dht1:VCC",
+      "orange",
+      []
+    ],
+    [
+      "esp:D4",
+      "dht1:SDA",
+      "green",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "dht1:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:3V3",
+      "r_pull:1",
+      "orange",
+      []
+    ],
+    [
+      "r_pull:2",
+      "dht1:SDA",
+      "orange",
+      []
+    ],
+    [
+      "esp:D26",
+      "r_gate:1",
+      "purple",
+      []
+    ],
+    [
+      "r_gate:2",
+      "relay1:IN",
+      "purple",
+      []
+    ],
+    [
+      "relay1:VCC",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "relay1:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "relay1:COM",
+      "esp:VIN",
+      "red",
+      []
+    ],
+    [
+      "relay1:NO",
+      "fan1:A",
+      "cyan",
+      []
+    ],
+    [
+      "fan1:C",
+      "r_fan:1",
+      "black",
+      []
+    ],
+    [
+      "r_fan:2",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "fan1:A",
+      "fan2:A",
+      "cyan",
+      []
+    ],
+    [
+      "fan2:C",
+      "r_fan:1",
+      "black",
+      []
+    ],
+    [
+      "esp:D27",
+      "btn1:1.l",
+      "blue",
+      []
+    ],
+    [
+      "btn1:2.l",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "r_gate:2",
+      "r_pull_dn:1",
+      "purple",
+      []
+    ],
+    [
+      "r_pull_dn:2",
+      "esp:GND.2",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

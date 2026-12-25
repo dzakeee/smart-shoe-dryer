@@ -1,0 +1,427 @@
+<!-- ── DIGITAL TWIN + ANALYTICS ──────────────────────────────── -->
+      <section v-else-if="view==='twin'" id="twin">
+        <article class="card twin-card">
+          <header class="card-head">
+            <div><h2>Digital twin</h2><p class="note inline">Live cross-section · estimate of internal airflow</p></div>
+            <span class="pill mono">{{ state }}</span>
+          </header>
+          <div class="twin" :class="{ fault: state==='FAULT', running: tel.fan===1 }">
+            <svg viewBox="0 0 440 292" class="chamber" role="img" aria-label="Animated cross-section of the drying chamber">
+              <defs>
+                <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(255,255,255,.08)"/><stop offset="100%" stop-color="rgba(255,255,255,.015)"/>
+                </linearGradient>
+                <linearGradient id="mercury" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#FF5A3C"/><stop offset="60%" stop-color="#FFB23E"/><stop offset="100%" stop-color="#FFD166"/>
+                </linearGradient>
+                <radialGradient id="mist"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".55"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></radialGradient>
+                <!-- mercury tidak bisa keluar dari tabung + bulb -->
+                <clipPath id="thermoClip">
+                  <rect x="396" y="42" width="8" height="152" rx="4"/>
+                  <circle cx="400" cy="202" r="8.6"/>
+                </clipPath>
+              </defs>
+
+              <rect class="shell" x="14" y="14" width="412" height="264" rx="20" fill="url(#shell)"/>
+              <!-- inner chamber x 30..360, centreline x = 195 -->
+              <rect class="inner" x="30" y="30" width="330" height="232" rx="14"/>
+
+              <!-- fans (symmetric about x = 195) -->
+              <g class="fan-wrap">
+                <g :class="['fan', { spin: tel.fan===1 }]" style="transform-origin:133px 82px">
+                  <circle cx="133" cy="82" r="28" class="fan-hub"/>
+                  <g class="blades">
+                    <ellipse cx="133" cy="64" rx="7" ry="14"/><ellipse cx="133" cy="100" rx="7" ry="14"/>
+                    <ellipse cx="115" cy="82" rx="14" ry="7"/><ellipse cx="151" cy="82" rx="14" ry="7"/>
+                  </g>
+                </g>
+                <g :class="['fan', { spin: tel.fan===1 }]" style="transform-origin:257px 82px">
+                  <circle cx="257" cy="82" r="28" class="fan-hub"/>
+                  <g class="blades">
+                    <ellipse cx="257" cy="64" rx="7" ry="14"/><ellipse cx="257" cy="100" rx="7" ry="14"/>
+                    <ellipse cx="239" cy="82" rx="14" ry="7"/><ellipse cx="275" cy="82" rx="14" ry="7"/>
+                  </g>
+                </g>
+              </g>
+
+              <!-- airflow particles -->
+              <g class="flow" aria-hidden="true">
+                <circle v-for="n in 18" :key="'p'+n" class="particle" :class="{ active: tel.fan===1 }"
+                  :cx="195 + ((n % 9) - 4) * 26" :cy="112" r="1.8" :style="{ animationDelay: ((n % 9) * 0.14 + Math.floor(n/9)*0.22) + 's' }"/>
+              </g>
+
+              <!-- mist layer -->
+              <rect class="mist" x="30" y="150" width="330" height="112" rx="14" :style="{ opacity: mistOpacity }"/>
+
+              <!-- shoes: pair centred on x = 195, lifted so the caption pill fits inside the inner frame -->
+              <g class="shoes" transform="translate(8.5 -16)">
+                <path class="shoe" d="M92 232c0-12 7-20 15-22 6-1 9 3 15 5l16 6c9 3 13 6 13 11 0 4-3 6-8 6H92Z"/>
+                <path class="shoe" d="M222 232c0-12 7-20 15-22 6-1 9 3 15 5l16 6c9 3 13 6 13 11 0 4-3 6-8 6h-51Z"/>
+                <path class="sole" d="M92 238h59M222 238h59"/>
+              </g>
+
+              <!-- thermometer: tube axis x = 400, bulb on the same axis, liquid clipped to tube + bulb -->
+              <g class="thermo">
+                <rect class="tube" x="394" y="40" width="12" height="154" rx="6"/>
+                <line class="tick major" x1="382" y1="194" x2="392" y2="194"/>
+                <line class="tick" x1="386" y1="175.5" x2="392" y2="175.5"/>
+                <line class="tick major" x1="382" y1="157" x2="392" y2="157"/>
+                <line class="tick" x1="386" y1="138.5" x2="392" y2="138.5"/>
+                <line class="tick major" x1="382" y1="120" x2="392" y2="120"/>
+                <line class="tick" x1="386" y1="101.5" x2="392" y2="101.5"/>
+                <line class="tick major" x1="382" y1="83" x2="392" y2="83"/>
+                <line class="tick" x1="386" y1="64.5" x2="392" y2="64.5"/>
+                <line class="tick major" x1="382" y1="46" x2="392" y2="46"/>
+                <g clip-path="url(#thermoClip)">
+                  <rect class="mercury" x="396" :y="194 - 148 * tempFrac" width="8" :height="148 * tempFrac"/>
+                  <circle class="mercury-bulb" cx="400" cy="202" r="8.6"/>
+                </g>
+                <circle class="bulb-ring" cx="400" cy="202" r="10.6"/>
+              </g>
+
+              <!-- DHT22 on the centreline -->
+              <g class="dht" :class="{ blink: blink }">
+                <rect x="172" y="42" width="46" height="26" rx="4"/>
+                <text x="195" y="58" text-anchor="middle">DHT22</text>
+              </g>
+
+              <!-- caption pill: inside the inner chamber frame, centred, below the shoes -->
+              <g class="twin-cap">
+                <rect x="118" y="236" width="154" height="18" rx="9"/>
+                <text x="195" y="245" text-anchor="middle" dominant-baseline="middle">{{ tel.fan===1 ? 'FANS ON' : 'FANS OFF' }} · {{ mistLabel }} MIST</text>
+              </g>
+            </svg>
+          </div>
+          <div class="twin-strip">
+            <div><span class="k">Fans</span><b class="mono">{{ tel.fan===1 ? 'Running' : 'Idle' }}</b></div>
+            <div><span class="k">Airflow</span><b class="mono">{{ tel.fan===1 ? 'down-draft' : 'still' }}</b></div>
+            <div><span class="k">Mist</span><b class="mono">{{ rhLabel }} %RH</b></div>
+            <div><span class="k">Heat</span><b class="mono">{{ tempLabel }} °C</b></div>
+          </div>
+        </article>
+
+        <article class="card est psych">
+          <header class="card-head"><h2>Psychrometrics</h2><span class="est-chip">estimate</span></header>
+          <dl class="facts wide">
+            <div><dt>Dew point</dt><dd class="mono">{{ dewLabel }} °C</dd></div>
+            <div><dt>Absolute humidity</dt><dd class="mono">{{ ahLabel }} g/m³</dd></div>
+            <div><dt>Shoe dampness</dt><dd><span class="reason-chip" :class="dampKind">{{ dampness }}</span></dd></div>
+            <div><dt>Vapour pressure</dt><dd class="mono">{{ vpLabel }} hPa</dd></div>
+          </dl>
+          <p class="note">Magnus formula from the live t/h pair. Nothing is measured directly here.</p>
+        </article>
+
+        <article class="card est eta-card">
+          <header class="card-head"><h2>Drying ETA</h2><span class="est-chip">estimate</span></header>
+          <div class="eta">
+            <b class="mono">{{ etaLabel }}</b>
+            <span v-if="state === 'RUNNING'" class="conf" :class="etaConf">{{ etaConf === 'low' ? 'low confidence' : 'trend holds' }}</span>
+            <span v-else class="conf">idle</span>
+          </div>
+          <p class="note">{{ etaNote }}</p>
+          <div v-if="trendBars.length" class="minibars">
+            <span v-for="(p,i) in trendBars" :key="i" :style="{ height: p + '%' }"></span>
+          </div>
+          <p v-else class="note mini-empty">Trend bars appear once two telemetry packets have landed.</p>
+          <p class="note mono">{{ state === 'RUNNING' ? trendSpan + ' of RH samples used' : (trendBars.length ? trendBars.length + ' recent RH samples' : 'No cycle running') }}</p>
+        </article>
+
+        <article class="card est speed">
+          <header class="card-head"><h2>Drying speed</h2><span class="est-chip">estimate</span></header>
+          <div class="speed">
+            <div class="speed-num mono">{{ rateLabel }}</div>
+            <div class="speed-gauge"><span :style="{ width: speedPct + '%' }"></span></div>
+            <div class="speed-scale mono"><span>stalled</span><span>fast</span></div>
+          </div>
+          <p class="note">{{ rateNote }}</p>
+        </article>
+
+        <article class="card est hints">
+          <header class="card-head"><h2>Anomaly hints</h2><span class="est-chip">estimate</span></header>
+          <ul v-if="anomalies.length">
+            <li v-for="(a,i) in anomalies" :key="i" :class="a.kind"><i aria-hidden="true"></i><span>{{ a.text }}</span></li>
+          </ul>
+          <p v-else class="note">{{ state==='RUNNING' ? 'No anomalies in the current window.' : 'Hints appear while a cycle is running.' }}</p>
+          <p class="note">Rules: RH flatline after 20 min · fast heat rise · short sample window.</p>
+        </article>
+
+      </section>
+
+      <!-- ── HISTORY + CALENDAR + SCHEDULER ────────────────────────── -->
+      <section v-else-if="view==='history'" id="history">
+        <article class="card sess-card">
+          <header class="card-head">
+            <div><h2>Session history</h2><p class="note inline">Click a row to replay · tick two to overlay</p></div>
+            <span class="pill mono">{{ sessions.length }} runs</span>
+          </header>
+          <div v-if="!sessions.length" class="empty">
+            <p>No sessions recorded yet.</p><span>Run the simulator or start a cycle — finished runs land here.</span>
+          </div>
+          <div v-else class="sess-table" role="table" aria-label="Drying sessions">
+            <div class="sess-row head" role="row">
+              <span role="columnheader"></span><span role="columnheader">Started</span><span role="columnheader">Planned</span>
+              <span role="columnheader">Actual</span><span role="columnheader">End</span><span role="columnheader">RH</span>
+            </div>
+            <button v-for="s in sessions" :key="s.id" class="sess-row" role="row" :class="{ sel: picked.includes(s.id) }" @click="togglePick(s.id)">
+              <span class="box" :class="{ on: picked.includes(s.id) }" aria-hidden="true"></span>
+              <span class="mono">{{ fmtDate(s.start) }}</span>
+              <span class="mono">{{ s.plannedMin }}m</span>
+              <span class="mono">{{ s.actualMin }}m</span>
+              <span><span class="reason-chip" :class="reasonKind(s.endReason)">{{ shortReason(s.endReason) }}</span></span>
+              <span class="mono">{{ s.startRh.toFixed(0) }}→{{ s.endRh.toFixed(0) }}%</span>
+            </button>
+          </div>
+          <p class="note sess-note">Last 40 runs stay in the Node-RED context · export all rows as CSV from Theme → Export.</p>
+        </article>
+
+        <article class="card replay-card">
+          <header class="card-head">
+            <h2>{{ picked.length === 2 ? 'Overlay compare' : picked.length === 1 ? 'Replay' : 'Replay' }}</h2>
+            <span class="pill mono">{{ picked.length }}/2</span>
+          </header>
+          <div v-if="!picked.length" class="empty small"><p>Pick a session above.</p></div>
+          <div v-else class="chart replay">
+            <svg :viewBox="'0 0 ' + chartW + ' 240'" preserveAspectRatio="none" class="chart-svg" role="img" aria-label="Session replay chart">
+              <g class="gridlines"><line v-for="n in 4" :key="'rg'+n" x1="0" :y1="n*60" :x2="chartW" :y2="n*60"/></g>
+              <line class="refline" x1="0" :y1="180 - (45/100)*180" :x2="chartW" :y2="180 - (45/100)*180"/>
+              <path v-for="(sr,i) in replaySeries" :key="i" :d="sr.d" :stroke="sr.color" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <div class="replay-legend">
+              <span v-for="(sr,i) in replaySeries" :key="'l'+i"><i :style="{ background: sr.color }"></i>{{ sr.label }}</span>
+            </div>
+          </div>
+          <p class="note">Curves are %RH over each run, normalised to its own duration.</p>
+        </article>
+
+        <article class="card heat-card">
+          <header class="card-head">
+            <div><h2>Drying calendar</h2><p class="note inline">Last 26 weeks · sessions per day</p></div>
+            <span class="pill mono">{{ totalSessions }} total</span>
+          </header>
+          <div class="heat">
+            <div class="heat-grid" role="img" :aria-label="totalSessions + ' sessions in the last 26 weeks'">
+              <span v-for="(c,i) in calendar" :key="i" class="cell" :class="'lvl' + c.level" :title="c.date + ' · ' + c.count + ' sessions'"></span>
+            </div>
+            <div class="heat-key mono"><span>less</span><i class="lvl0"></i><i class="lvl1"></i><i class="lvl2"></i><i class="lvl3"></i><i class="lvl4"></i><span>more</span></div>
+          </div>
+          <div class="heat-stats">
+            <div><span class="k">Total fan hours</span><b class="mono">{{ fanHours }} h</b></div>
+            <div><span class="k">Busiest day</span><b class="mono">{{ busyDay }}</b></div>
+            <div><span class="k">Success rate</span><b class="mono">{{ successRate }}%</b></div>
+          </div>
+        </article>
+
+        <article class="card sched-card">
+          <header class="card-head">
+            <div><h2>Weekly schedule</h2><p class="note inline">Server-side cron · starts only when online</p></div>
+            <button class="chip add" @click="addSchedule">+ Add slot</button>
+          </header>
+          <div v-if="!schedule.length" class="empty small"><p>No slots yet.</p><span>Add a weekly slot to dry on autopilot.</span></div>
+          <div v-else class="sched-list">
+            <div v-for="e in schedule" :key="e.id" class="sched-row" :class="{ off: !e.on }">
+              <label class="switchline"><input type="checkbox" v-model="e.on" @change="pushSchedule"><span class="sr">Enable</span></label>
+              <select v-model.number="e.dow" @change="pushSchedule" aria-label="Weekday">
+                <option v-for="(d,i) in weekdays" :key="i" :value="i">{{ d }}</option>
+              </select>
+              <input type="time" v-model="e.time" @change="pushSchedule" aria-label="Start time">
+              <select v-model.number="e.min" @change="pushSchedule" aria-label="Minutes">
+                <option :value="60">60 min</option><option :value="90">90 min</option><option :value="120">120 min</option>
+              </select>
+              <button class="del" @click="removeSchedule(e.id)" aria-label="Remove slot">✕</button>
+            </div>
+          </div>
+          <div class="next-run">
+            <span class="k">Next scheduled run</span>
+            <b class="mono">{{ nextRun }}</b>
+            <span class="queue" :class="{ warn: queued }">{{ queued ? 'device offline — queued warning' : 'will fire on time' }}</span>
+          </div>
+        </article>
+
+        <article class="card streak-card">
+          <header class="card-head">
+            <div><h2>Streaks &amp; badges</h2><p class="note inline">Habit rewards · estimate energy</p></div>
+            <span class="pill mono">{{ earnedCount }}/{{ badges.length }}</span>
+          </header>
+          <div class="streak-grid">
+            <div><span class="k">Current streak</span><b class="mono">{{ streakCurrent }}<em> d</em></b></div>
+            <div><span class="k">Best streak</span><b class="mono">{{ streakBest }}<em> d</em></b></div>
+            <div><span class="k">Fan hours</span><b class="mono">{{ fanHours }}<em> h</em></b></div>
+            <div><span class="k">Energy est.</span><b class="mono">{{ energyLabel }}</b></div>
+          </div>
+          <div class="badges">
+            <span v-for="b in badges" :key="b.id" class="badge-chip" :class="{ got: b.got }" :title="b.note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 2.6 5.6 6.1.7-4.6 4.1 1.3 6-5.4-3.2-5.4 3.2 1.3-6L3.3 9.3l6.1-.7Z"/></svg>
+              {{ b.label }}
+            </span>
+          </div>
+          <p class="note">{{ energyLabel }} · ≈{{ costLabel }} — fan hours × your rated-draw setting ({{ watts }} W, {{ tariff }} per kWh). Not metered.</p>
+        </article>
+
+        <article class="card log-card">
+          <header class="card-head">
+            <div><h2>Mission log</h2><p class="note inline">This browser · newest first</p></div>
+            <button v-if="log.length" class="chip ghost" @click="clearLog">Clear</button>
+          </header>
+          <ol v-if="log.length" class="log">
+            <li v-for="e in log.slice(0, 40)" :key="e.id" :class="e.kind">
+              <time class="mono">{{ fmtLogTime(e.at) }}</time><span>{{ e.text }}</span>
+            </li>
+          </ol>
+          <div v-else class="empty small"><p>Log is empty.</p><span>Starts, finishes, faults, exports and theme changes land here.</span></div>
+        </article>
+      </section>
+
+      <!-- ── DEVICE HEALTH ─────────────────────────────────────────── -->
+      <section v-else-if="view==='health'" id="health">
+        <article class="card health-hero">
+          <header class="card-head"><div><h2>Device health</h2><p class="note inline">esp32-01 · DHT22 · firmware sd-1.4</p></div><span class="badge" :class="conn"><i class="dot"></i>{{ connLabel }}</span></header>
+          <div class="health-grid">
+            <div class="hstat"><span class="k">Broker</span><b class="mono">127.0.0.1</b><em class="mono">1883 · TCP · LWT on</em></div>
+            <div class="hstat"><span class="k">Signal</span><b class="mono">{{ rssiLabel }}</b><em class="mono">{{ rssiQuality }}</em></div>
+            <div class="hstat"><span class="k">Uptime</span><b class="mono">{{ uptimeLabel }}</b><em class="mono">since boot</em></div>
+            <div class="hstat"><span class="k">Telemetry</span><b class="mono">{{ rateLabel }}</b><em class="mono">≈ 12 / min expected</em></div>
+            <div class="hstat"><span class="k">Last seen</span><b class="mono">{{ lastSeenLabel }}</b><em class="mono">retained status</em></div>
+            <div class="hstat"><span class="k">Faults</span><b class="mono">{{ faultCount }}</b><em class="mono">this session</em></div>
+          </div>
+        </article>
+
+        <article class="card h-rssi">
+          <header class="card-head"><h2>Link quality</h2><span class="pill mono">{{ rssiQuality }}</span></header>
+          <div class="wifi-bars">
+            <div v-for="n in 4" :key="n" class="wb" :class="{ on: n <= rssiBars }" :style="{ height: 16 + n * 14 + 'px' }"></div>
+          </div>
+          <div class="scale-mono mono"><span>-90</span><span>-75</span><span>-60</span><span>-45 dBm</span></div>
+          <div class="rssi-block">
+            <div class="spark-head"><span class="k">Last {{ rssiHist.length }} packets</span><span class="mono">{{ rssiDeltaLabel }}</span></div>
+            <svg class="spark rssi-spark" viewBox="0 0 160 34" preserveAspectRatio="none" aria-hidden="true"><polyline :points="rssiSpark"/></svg>
+            <div class="rssi-stats">
+              <div><span class="k">Avg</span><b class="mono">{{ rssiAvgLabel }}</b></div>
+              <div><span class="k">Best</span><b class="mono">{{ rssiBestLabel }}</b></div>
+              <div><span class="k">Worst</span><b class="mono">{{ rssiWorstLabel }}</b></div>
+            </div>
+          </div>
+          <p class="note">RSSI is reported by the device in each telemetry packet.</p>
+        </article>
+
+        <article class="card h-topics">
+          <header class="card-head"><h2>Topic map</h2><span class="pill mono">read-only</span></header>
+          <ul class="topics mono">
+            <li><b>telemetry</b><span>shoedryer/esp32-01/telemetry</span></li>
+            <li><b>state</b><span>shoedryer/esp32-01/state</span><em>retained</em></li>
+            <li><b>status</b><span>shoedryer/esp32-01/status</span><em>LWT</em></li>
+            <li><b>cmd</b><span>shoedryer/esp32-01/cmd</span><em>START · STOP</em></li>
+          </ul>
+          <p class="note">Local Mosquitto broker on this laptop — no TLS, no credentials. LAN only.</p>
+        </article>
+
+        <article class="card h-access">
+          <header class="card-head"><h2>Access &amp; automation</h2><span class="pill mono">{{ guest ? 'guest' : 'owner' }}</span></header>
+          <dl class="facts">
+            <div><dt>Read-only link</dt><dd class="mono">?guest=1</dd></div>
+            <div><dt>Command limit</dt><dd class="mono">6 / min (server)</dd></div>
+            <div><dt>Browser alerts</dt><dd class="mono">{{ notifyLabel }}</dd></div>
+            <div><dt>Installable</dt><dd class="mono">{{ pwaState }}</dd></div>
+          </dl>
+          <div class="access-actions">
+            <button class="btn-ghost" @click="copyGuestLink">Copy guest link</button>
+            <button class="btn-ghost" @click="requestNotify">Enable alerts</button>
+          </div>
+          <p class="note">Telegram runs through env vars <span class="mono">SD_TELEGRAM_TOKEN</span> / <span class="mono">SD_TELEGRAM_CHAT</span>; leave them unset and the notify node no-ops. Auth belongs in a reverse proxy (or Node-RED <span class="mono">ui.middleware</span>) — the dashboard itself ships without login.</p>
+        </article>
+      </section>
+
+    </div>
+
+    <footer class="foot">
+      <p class="mono">SD · phase 3 · v1.1</p>
+    </footer>
+  </main>
+
+  <!-- ── mobile tab bar ────────────────────────────────────────────── -->
+  <nav class="tabbar" aria-label="Sections">
+    <button :class="{ 'is-on': view==='hero' }" @click="view='hero'" aria-label="Chamber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11 12 4l8 7v9H4v-9Z"/><path d="M9 20v-6h6v6"/></svg><span>Chamber</span></button>
+    <button :class="{ 'is-on': view==='twin' }" @click="view='twin'" aria-label="Twin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg><span>Twin</span></button>
+    <button :class="{ 'is-on': view==='history' }" @click="view='history'" aria-label="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4z"/><path d="M4 10h16M9 5v14"/></svg><span>History</span></button>
+    <button :class="{ 'is-on': view==='health' }" @click="view='health'" aria-label="Health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 21V19a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v2M16 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg><span>Health</span></button>
+    <button @click="openSettings" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21"/></svg><span>Theme</span></button>
+  </nav>
+
+  <!-- ── appearance sheet ──────────────────────────────────────────── -->
+  <div v-if="settingsOpen" class="sheet-scrim" @click.self="settingsOpen = false">
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Appearance">
+      <header><h2>Appearance</h2><button class="icon-btn" @click="settingsOpen = false" aria-label="Close">✕</button></header>
+      <p class="sheet-k">Theme</p>
+      <div class="themes">
+        <button v-for="t in themeList" :key="t.id" class="theme-opt" :class="{ on: theme === t.id }" @click="setTheme(t.id)" :aria-pressed="theme === t.id">
+          <span class="swatch" :style="{ background: t.preview }"></span>{{ t.label }}
+        </button>
+      </div>
+      <p class="sheet-k">Accent</p>
+      <div class="accents">
+        <button v-for="a in accents" :key="a" class="acc" :style="{ background: a }" :class="{ on: accent === a }" @click="setAccent(a)" :aria-label="'Accent ' + a" :aria-pressed="accent === a"></button>
+      </div>
+      <label class="switchline"><input type="checkbox" v-model="reduceMotion"><span>Reduce motion</span></label>
+      <label class="switchline"><input type="checkbox" v-model="chimeOn" @change="savePrefs"><span>Chime on events</span></label>
+      <label class="switchline"><input type="checkbox" :checked="guest" @change="toggleGuest"><span>Read-only guest mode</span></label>
+
+      <p class="sheet-k">Energy estimate</p>
+      <div class="pref-grid">
+        <label><span>Rated draw (W)</span><input type="number" min="1" max="2000" inputmode="numeric" v-model.number="watts" @change="savePrefs"></label>
+        <label><span>Tariff / kWh</span><input type="number" min="0" step="0.01" inputmode="decimal" v-model.number="tariff" @change="savePrefs"></label>
+      </div>
+      <p class="sheet-note">Energy = fan hours × rated draw × tariff. Both values are your inputs; the device does not report power.</p>
+
+      <p class="sheet-k">Export &amp; access</p>
+      <div class="sheet-actions">
+        <button class="btn-ghost" @click="exportCsv">Sessions CSV</button>
+        <button class="btn-ghost" @click="snapshot">Report PNG</button>
+        <button class="btn-ghost" @click="copyGuestLink">Guest link</button>
+        <button class="btn-ghost" @click="requestNotify">Browser alerts</button>
+      </div>
+      <p class="sheet-note">Theme, accent and these toggles are saved on this device. Toggling guest mode reloads the page with <span class="mono">?guest=1</span>.</p>
+    </section>
+  </div>
+
+  <!-- ── command palette ──────────────────────────────────────────── -->
+  <div v-if="paletteOpen" class="pal-scrim" @click.self="closePalette">
+    <div class="pal" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="pal-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input ref="palInput" v-model="palQuery" type="text" placeholder="Run a command…" aria-label="Search commands"
+          @keydown.down.prevent="palMove(1)" @keydown.up.prevent="palMove(-1)" @keydown.enter.prevent="runAction(palActions[palIndex] && palActions[palIndex].id)">
+        <kbd>esc</kbd>
+      </div>
+      <ul class="pal-list" role="listbox" aria-label="Commands">
+        <li v-if="!palActions.length" class="pal-empty">No command matches “{{ palQuery }}”.</li>
+        <li v-for="(a, i) in palActions" :key="a.id" role="option" :aria-selected="i === palIndex" :class="{ on: i === palIndex, off: a.disabled }">
+          <button type="button" :disabled="a.disabled" @click="runAction(a.id)" @mouseenter="palIndex = i">
+            <span>{{ a.label }}</span><em>{{ a.hint }}</em>
+          </button>
+        </li>
+      </ul>
+      <footer class="pal-foot mono"><span>↑↓ move</span><span>↵ run</span><span>{{ palActions.length }} results</span></footer>
+    </div>
+  </div>
+
+  <!-- ── shortcuts sheet ──────────────────────────────────────────── -->
+  <div v-if="shortcutsOpen" class="sheet-scrim" @click.self="shortcutsOpen = false">
+    <section class="sheet sheet-narrow" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+      <header><h2>Keyboard</h2><button class="icon-btn" @click="shortcutsOpen = false" aria-label="Close">✕</button></header>
+      <dl class="keys">
+        <div><dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Command palette (⌘K on Mac)</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>This sheet</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Close overlay</dd></div>
+        <div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Move through palette results</dd></div>
+        <div><dt><kbd>↵</kbd></dt><dd>Run the highlighted command</dd></div>
+        <div><dt><kbd>Space</kbd></dt><dd>Hold Stop (keyboard) while a cycle runs</dd></div>
+      </dl>
+      <p class="sheet-note">Shortcuts only fire outside text fields.</p>
+    </section>
+  </div>
+
+  <!-- ── toasts ───────────────────────────────────────────────────── -->
+  <div class="toasts" aria-live="polite" aria-atomic="false">
+    <div v-for="t in toasts" :key="t.id" class="toast" :class="t.kind"><i aria-hidden="true"></i><p>{{ t.text }}</p><button @click="dropToast(t.id)" aria-label="Dismiss">✕</button></div>
+  </div>
+</div>
+</template>

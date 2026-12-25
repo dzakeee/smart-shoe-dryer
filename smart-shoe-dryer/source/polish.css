@@ -1,0 +1,295 @@
+/* ══ PIXEL POLISH (16 Des) ══════════════════════════════════════════
+   Ditambahkan paling akhir (setelah base/extra/phase3/layout) supaya
+   menang di cascade. Isi:
+   1. rail 88px: logo + label nav muat, pill aktif membungkus ikon+teks
+   2. kartu flex-column: tidak ada ruang kosong di bawah konten
+   3. tiap halaman pakai grid-template-areas -> tiap baris pas 100%
+   4. grid mengisi tinggi viewport (min-height:100dvh), footer nempel
+   5. digital twin (caption pill di dalam frame) diurus di bagian 5
+   ────────────────────────────────────────────────────────────────── */
+
+/* ── 1. rail / nav ───────────────────────────────────────────────── */
+.sd { --rail: 96px; }
+.rail { width: var(--rail); padding: 20px 0 16px; gap: 6px; }
+.brand { width: 82px; max-width: calc(100% - 10px); height: 48px; border-radius: 16px; margin-bottom: 14px; }
+.brand svg { width: 24px; height: 24px; }
+.rail-btn {
+  width: 82px; max-width: calc(100% - 10px);
+  padding: 10px 8px; border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; text-align: center;
+  font-size: .7rem; line-height: 1.1; letter-spacing: 0;
+}
+.rail-btn svg { width: 22px; height: 22px; flex: 0 0 auto; }
+.rail-btn span { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail-btn.is-on { background: rgba(255,255,255,.09); }
+
+/* ── 2. halaman: satu kolom flex, grid mengisi sisa tinggi ───────── */
+.wrap { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 26px; }
+.top { flex: 0 0 auto; }
+.grid {
+  flex: 1 1 auto;
+  display: grid; grid-template-columns: minmax(0,1fr);
+  grid-auto-rows: minmax(min-content, 1fr);
+  min-height: 0;
+}
+.grid > section {
+  grid-column: auto;
+  display: grid; grid-template-columns: repeat(12, minmax(0,1fr));
+  /* baris = tinggi konten masing-masing; kalau halaman pendek, sisa tinggi
+     dibagi rata ke baris auto oleh align-content: stretch (bukan 1fr, yang
+     memaksa semua baris setinggi baris tertinggi). */
+  grid-auto-rows: auto;
+  align-content: stretch;
+  gap: 16px; min-height: 0;
+}
+.foot { flex: 0 0 auto; margin-top: 18px; padding-top: 14px; }
+
+/* ── 2b. kartu = flex column; isi kartu yang fleksibel mengisi sisa ─ */
+.card { display: flex; flex-direction: column; justify-content: flex-start; min-height: 0; }
+.card > .card-head { flex: 0 0 auto; }
+
+/* hero / chamber */
+.hero .slab { flex: 1 1 auto; display: flex; flex-direction: column; }
+.hero .slab-word { margin-top: auto; }
+.hero .slab-foot { margin-top: auto; }
+.hero .slab-rail { margin-top: 10px; }
+
+.device .rssi-row, .device .facts { flex: 0 0 auto; }
+.device .dev-trend {
+  flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end;
+  gap: 4px; margin-top: 12px; min-height: 48px;
+}
+.device .note { margin-top: 10px; }
+.spark-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-size: .62rem; color: var(--faint); letter-spacing: .06em;
+}
+.spark-head .k { font-size: .58rem; }
+.spark-head .mono { font-size: .62rem; color: var(--muted); letter-spacing: 0; }
+.rssi-spark { flex: 1 1 auto; height: auto; min-height: 26px; max-height: 60px; margin-top: 0; }
+.rssi-spark polyline { stroke: var(--accent); }
+
+.deck .deck-buttons { flex: 1 1 auto; min-height: 92px; max-height: 132px; align-items: stretch; }
+.deck .presets { flex: 0 0 auto; margin-top: auto; }
+
+.count .ring-wrap { flex: 1 1 auto; min-height: 158px; padding: 2px 0; }
+.count .ring { width: 100%; height: 100%; max-width: 206px; max-height: 206px; }
+.count .count-foot { flex: 0 0 auto; }
+.count-stats {
+  flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.count-stats .k { font-size: .58rem; }
+.count-stats b { display: block; margin-top: 3px; font-size: .82rem; font-weight: 500; }
+
+.gauge .gwrap { flex: 1 1 auto; display: grid; place-items: center; min-height: 124px; padding: 2px 0 0; }
+.gauge .gauge-svg { width: min(100%, 186px); height: auto; }
+.gauge .spark { flex: 0 0 auto; }
+.gauge .gauge-note { min-height: 0; margin-top: 8px; }
+
+.brief .brief-row { flex: 0 0 auto; }
+.brief .facts { flex: 1 1 auto; align-content: space-evenly; }
+.brief .note { margin-top: 10px; }
+
+.chart-card .chart { flex: 1 1 auto; min-height: 230px; }
+
+.insights .insight-grid { flex: 1 1 auto; align-items: stretch; }
+.insights .insight { display: flex; flex-direction: column; justify-content: space-between; }
+
+/* ── 3. grid-template-areas per halaman (desktop >= 1081) ────────── */
+#hero {
+  grid-template-areas:
+    "hero hero hero hero hero hero hero hero device device device device"
+    "deck deck deck deck deck deck deck count count count count count"
+    "gtemp gtemp gtemp gtemp grh grh grh grh brief brief brief brief"
+    "chart chart chart chart chart chart chart chart chart chart chart chart"
+    "insights insights insights insights insights insights insights insights insights insights insights insights";
+}
+#hero > .card { grid-column: auto; grid-row: auto; }
+#hero > .card.hero { grid-area: hero; }
+#hero > .card.device { grid-area: device; }
+#hero > .card.deck { grid-area: deck; }
+#hero > .card.count { grid-area: count; }
+#hero > .card.gtemp { grid-area: gtemp; }
+#hero > .card.grh { grid-area: grh; }
+#hero > .card.brief { grid-area: brief; }
+#hero > .card.chart-card { grid-area: chart; }
+#hero > .card.insights { grid-area: insights; }
+
+#twin {
+  grid-template-areas:
+    "twin twin twin twin twin twin twin twin psych psych psych psych"
+    "eta eta eta eta speed speed speed speed hints hints hints hints";
+}
+#twin > .card { grid-column: auto; grid-row: auto; }
+#twin > .card.twin-card { grid-area: twin; }
+#twin > .card.psych { grid-area: psych; }
+#twin > .card.eta-card { grid-area: eta; }
+#twin > .card.speed { grid-area: speed; }
+#twin > .card.hints { grid-area: hints; }
+
+#history {
+  grid-template-areas:
+    "sess sess sess sess sess sess sess replay replay replay replay replay"
+    "heat heat heat heat heat heat heat sched sched sched sched sched"
+    "streak streak streak streak streak log log log log log log log";
+}
+#history > .card { grid-column: auto; grid-row: auto; }
+#history > .card.sess-card { grid-area: sess; }
+#history > .card.replay-card { grid-area: replay; }
+#history > .card.heat-card { grid-area: heat; }
+#history > .card.sched-card { grid-area: sched; }
+#history > .card.streak-card { grid-area: streak; }
+#history > .card.log-card { grid-area: log; }
+
+#health {
+  grid-template-areas:
+    "hhero hhero hhero hhero hhero hhero hhero hhero hhero hhero hhero hhero"
+    "hrssi hrssi hrssi hrssi htopics htopics htopics htopics haccess haccess haccess haccess";
+}
+#health > .card.health-hero { grid-area: hhero; }
+#health > .card.h-rssi { grid-area: hrssi; }
+#health > .card.h-topics { grid-area: htopics; }
+#health > .card.h-access { grid-area: haccess; }
+
+/* ── 3b. isi kartu non-hero ──────────────────────────────────────── */
+.twin-card { padding-top: 24px; }
+.twin-card .twin { flex: 1 1 auto; min-height: 240px; display: flex; align-items: center; justify-content: center; }
+.twin-card .chamber { width: 100%; height: 100%; max-height: none; }
+.twin-card .twin-strip { flex: 0 0 auto; }
+
+.est.psych .facts.wide { flex: 1 1 auto; align-content: space-evenly; }
+.est.eta-card .minibars { flex: 1 1 auto; height: auto; min-height: 56px; }
+.est.eta-card .mini-empty { flex: 1 1 auto; display: grid; place-items: center; text-align: center; margin-top: 10px; }
+.est.eta-card .note { margin-top: 10px; }
+.est.eta-card .note.mono { margin-top: 0; }
+.est.speed .speed { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+.est.hints ul { flex: 1 1 auto; align-content: space-evenly; }
+.est.hints > .note:last-child { margin-top: auto; }
+
+.sess-card .sess-table { flex: 1 1 auto; align-content: start; }
+.sess-card .empty { flex: 1 1 auto; display: grid; place-content: center; gap: 4px; }
+.sess-card .sess-note { margin-top: auto; }
+
+.replay-card .empty.small { flex: 1 1 auto; display: grid; place-content: center; }
+.replay-card .chart.replay { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.replay-card .chart-svg { flex: 1 1 auto; height: auto; min-height: 190px; width: 100%; }
+.replay-card .replay-legend { flex: 0 0 auto; margin-top: 8px; }
+
+.heat-card .heat { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.heat-card .heat-grid {
+  flex: 1 1 auto; min-height: 96px;
+  grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  overflow: visible;
+}
+.heat-card .heat-stats { flex: 0 0 auto; }
+.heat-card .heat-key { flex: 0 0 auto; }
+
+.sched-card .sched-list { flex: 1 1 auto; align-content: start; }
+.sched-card .empty.small { flex: 1 1 auto; display: grid; place-content: center; }
+.sched-card .next-run { margin-top: auto; }
+
+.streak-card > .note { margin-top: auto; }
+
+.log-card .log { flex: 1 1 auto; align-content: start; }
+.log-card .empty.small { flex: 1 1 auto; display: grid; place-content: center; }
+
+.health-hero .health-grid { flex: 1 1 auto; align-content: space-evenly; }
+.h-rssi .wifi-bars { flex: 0 0 auto; }
+.h-rssi .rssi-block {
+  flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center;
+  gap: 6px; margin-top: 12px; min-height: 54px;
+}
+.h-rssi .rssi-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  padding-top: 10px; border-top: 1px solid var(--line);
+}
+.h-rssi .rssi-stats .k { font-size: .58rem; }
+.h-rssi .rssi-stats b { display: block; margin-top: 3px; font-size: .82rem; font-weight: 500; }
+.h-rssi .note { margin-top: 10px; }
+.h-topics .topics { flex: 1 1 auto; align-content: space-evenly; }
+.h-access .facts { flex: 1 1 auto; align-content: space-evenly; }
+
+/* ── 4. digital twin: thermometer + caption pill ─────────────────── */
+.thermo .tick { stroke: rgba(255,255,255,.22); stroke-width: 1; stroke-linecap: round; }
+.thermo .tick.major { stroke: rgba(255,255,255,.42); stroke-width: 1.2; }
+.mercury-bulb { fill: url(#mercury); }
+.bulb-ring { fill: none; stroke: rgba(255,255,255,.18); stroke-width: 1; }
+.twin-cap rect { fill: rgba(4,6,13,.78); stroke: rgba(255,255,255,.14); stroke-width: 1; }
+.twin-cap text {
+  fill: var(--muted); font-size: 8.5px; font-family: 'JetBrains Mono', monospace;
+  letter-spacing: .14em;
+}
+.sd[data-theme='light'] .twin-cap rect { fill: rgba(255,255,255,.86); }
+
+/* ── 5. tablet 521–1080: dua kolom, tanpa sel bastard ───────────── */
+@media (max-width: 1080px) and (min-width: 521px) {
+  #hero {
+    grid-template-areas:
+      "hero hero hero hero hero hero hero hero hero hero hero hero"
+      "device device device device device device count count count count count count"
+      "deck deck deck deck deck deck deck deck deck deck deck deck"
+      "gtemp gtemp gtemp gtemp gtemp gtemp grh grh grh grh grh grh"
+      "brief brief brief brief brief brief brief brief brief brief brief brief"
+      "chart chart chart chart chart chart chart chart chart chart chart chart"
+      "insights insights insights insights insights insights insights insights insights insights insights insights";
+  }
+  #twin {
+    grid-template-areas:
+      "twin twin twin twin twin twin twin twin twin twin twin twin"
+      "psych psych psych psych psych psych eta eta eta eta eta eta"
+      "speed speed speed speed speed speed hints hints hints hints hints hints";
+  }
+  #history {
+    grid-template-areas:
+      "sess sess sess sess sess sess sess sess sess sess sess sess"
+      "replay replay replay replay replay replay replay replay replay replay replay replay"
+      "heat heat heat heat heat heat sched sched sched sched sched sched"
+      "streak streak streak streak streak streak log log log log log log";
+  }
+  #health {
+    grid-template-areas:
+      "hhero hhero hhero hhero hhero hhero hhero hhero hhero hhero hhero hhero"
+      "hrssi hrssi hrssi hrssi hrssi hrssi htopics htopics htopics htopics htopics htopics"
+      "haccess haccess haccess haccess haccess haccess haccess haccess haccess haccess haccess haccess";
+  }
+  .twin-card .twin { min-height: 220px; }
+}
+
+/* ── 5b. ultra-wide: gauge naik sedikit, tidak ikut melar ───────── */
+@media (min-width: 1600px) {
+  .gauge .gauge-svg { width: min(100%, 220px); }
+  .chart-card .chart { min-height: 300px; }
+}
+
+/* ── 6. phone <= 760: satu kolom, urutan dokumen ─────────────────── */
+@media (max-width: 760px) {
+  .wrap { padding-bottom: 96px; min-height: 100dvh; }
+  #hero, #twin, #history, #health {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    grid-auto-rows: auto;
+  }
+  /* nama area harus dilepas per kartu: selector ber-id+2-class menang atas
+     aturan area di atas, kalau tidak semua kartu jatuh ke kolom implisit. */
+  #hero > .card.hero, #hero > .card.device, #hero > .card.deck, #hero > .card.count,
+  #hero > .card.gtemp, #hero > .card.grh, #hero > .card.brief,
+  #hero > .card.chart-card, #hero > .card.insights,
+  #twin > .card.twin-card, #twin > .card.psych, #twin > .card.eta-card, #twin > .card.speed, #twin > .card.hints,
+  #history > .card.sess-card, #history > .card.replay-card, #history > .card.heat-card,
+  #history > .card.sched-card, #history > .card.streak-card, #history > .card.log-card,
+  #health > .card.health-hero, #health > .card.h-rssi,
+  #health > .card.h-topics, #health > .card.h-access {
+    grid-area: auto; grid-column: 1 / -1; grid-row: auto;
+  }
+  .twin-card { padding-top: 20px; }
+  .twin-card .twin { min-height: 190px; }
+  .heat-card .heat-grid {
+    grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(11px, 1fr));
+    grid-template-rows: none; grid-auto-columns: auto;
+  }
+  .count .ring-wrap { min-height: 190px; }
+  .card > .card-head { margin-bottom: 10px; }
+}
